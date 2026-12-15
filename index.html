@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sisi · AI Agent 架构 / 跨端应用</title>
+<meta name="description" content="Sisi 的个人主页：8 年字节跳动 / 爱奇艺音视频内核底蕴，专注 AI Agent 架构、Prompt 工程与跨端应用落地。">
+<meta name="theme-color" content="#F5F5F7">
+<meta property="og:title" content="Sisi · AI Agent 架构 / 跨端应用">
+<meta property="og:description" content="8 年字节跳动 / 爱奇艺音视频内核底蕴，专注 AI Agent 架构、Prompt 工程与跨端应用落地。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://liangqianqian666.github.io/sisilab/">
+<meta property="og:image" content="https://liangqianqian666.github.io/sisilab/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D1D1F'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23F5F5F7'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F5F5F7;
+    --surface:#FFFFFF;
+    --text:#1D1D1F;
+    --muted:#6E6E73;
+    --muted-2:#86868B;
+    --line:rgba(0,0,0,.08);
+    --line-strong:rgba(0,0,0,.16);
+    --blue:#0071E3;
+    --blue-deep:#0062C4;
+    --radius:24px;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.06);
+    --shadow-hover:0 2px 6px rgba(0,0,0,.05), 0 24px 56px rgba(0,0,0,.10);
+    --max:1120px;
+    --nav-h:56px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 20px);scrollbar-gutter:stable}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.5;
+  }
+  body.modal-open{overflow:hidden}
+  img,svg{display:block;max-width:100%}
+  a{color:var(--blue);text-decoration:none}
+  button{font:inherit;color:inherit}
+  [hidden]{display:none !important}
+  ::selection{background:rgba(0,113,227,.18)}
+  .skip-link{
+    position:fixed;top:8px;left:8px;z-index:200;background:var(--text);color:#fff;
+    padding:10px 16px;border-radius:10px;transform:translateY(-160%);transition:transform .2s;
+  }
+  .skip-link:focus{transform:none}
+  .mono{font-family:var(--mono);font-size:.92em}
+  .eyebrow{
+    font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+    font-weight:600;margin:0 0 14px;
+  }
+
+  /* ---------- nav ---------- */
+  .nav-wrap{
+    position:fixed;inset:0 0 auto;z-index:50;
+    background:rgba(245,245,247,.72);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid transparent;
+    transition:border-color .25s ease;
+  }
+  .nav-wrap.scrolled{border-bottom-color:var(--line)}
+  .nav{
+    max-width:var(--max);margin:0 auto;height:var(--nav-h);
+    display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+  }
+  .brand{
+    display:inline-flex;align-items:center;gap:9px;color:var(--text);
+    font-weight:650;letter-spacing:-.01em;font-size:16px;
+  }
+  .brand-dot{width:9px;height:9px;border-radius:50%;background:var(--text);flex:none}
+  .nav-links{display:flex;gap:clamp(18px,3vw,32px)}
+  .nav-links a{color:var(--muted);font-size:14px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;isolation:isolate;max-width:var(--max);margin:0 auto;text-align:center;
+    padding:calc(var(--nav-h) + clamp(72px,11vw,128px)) 24px clamp(72px,9vw,104px);
+    overflow:clip;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:-24% -14% auto;height:760px;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(52% 54% at 50% 30%, rgba(0,113,227,.10), rgba(0,113,227,0) 72%),
+      radial-gradient(34% 40% at 72% 12%, rgba(124,92,255,.08), rgba(124,92,255,0) 70%);
+  }
+  .hero h1{
+    margin:0 auto;max-width:18em;font-size:clamp(2.55rem,6.6vw,5.1rem);
+    line-height:1.03;letter-spacing:-.038em;font-weight:700;
+  }
+  .hero-sub{
+    max-width:47ch;margin:clamp(20px,3vw,28px) auto 0;color:var(--muted);
+    font-size:clamp(1.02rem,1.9vw,1.3rem);line-height:1.6;
+  }
+  .hero-sub strong{color:var(--text);font-weight:600}
+  .hero-actions{
+    display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+    gap:12px;margin-top:clamp(28px,4vw,40px);
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 22px;border-radius:999px;font-size:15px;font-weight:600;
+    border:1px solid transparent;cursor:pointer;
+    transition:transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--text);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .btn-primary:hover{background:#000;transform:translateY(-1px)}
+  .btn-ghost{
+    background:rgba(255,255,255,.72);border-color:var(--line-strong);color:var(--text);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  }
+  .btn-ghost:hover{background:#fff;transform:translateY(-1px)}
+  .email-reveal{
+    background:none;border:0;padding:12px 8px;color:var(--blue);
+    font-size:14px;font-weight:600;cursor:pointer;border-radius:10px;
+  }
+  .email-reveal:hover{color:var(--blue-deep)}
+  .email-line{
+    display:inline-flex;align-items:center;padding:11px 16px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:14px;font-weight:500;
+    color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.04);
+  }
+  .hero-note{margin:20px 0 0;font-size:13px;color:var(--muted)}
+  .hero-note .mono{color:var(--muted)}
+
+  /* ---------- sections ---------- */
+  .section{max-width:var(--max);margin:0 auto;padding:clamp(64px,8vw,96px) 24px}
+  .section-head{max-width:62ch;margin-bottom:clamp(28px,4vw,44px)}
+  .section-head h2{
+    margin:0 0 12px;font-size:clamp(2rem,4.6vw,3.15rem);
+    letter-spacing:-.032em;line-height:1.08;font-weight:700;
+  }
+  .section-sub{margin:0;color:var(--muted);font-size:clamp(1rem,1.6vw,1.08rem)}
+
+  /* ---------- projects ---------- */
+  .projects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  .project-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+    transition:transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease;
+  }
+  .project-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+  .project-card.wide{grid-column:1 / -1}
+  .card-hit{display:block;width:100%;height:100%;color:inherit;text-align:left}
+  .card-hit:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  .cover{aspect-ratio:16 / 10;overflow:hidden;background:#EDEDF0}
+  .cover svg{width:100%;height:100%}
+  .card-body{padding:24px 26px 26px}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .chip{
+    display:inline-flex;align-items:center;font-size:12px;font-weight:650;
+    padding:4px 10px;border-radius:999px;background:#F1F1F4;color:var(--muted);letter-spacing:.01em;
+  }
+  .chip-ai{background:rgba(0,113,227,.10);color:var(--blue-deep)}
+  .chip-media{background:rgba(124,92,255,.11);color:#5B45D6}
+  .year{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .card-body h3{margin:0 0 8px;font-size:1.32rem;letter-spacing:-.02em;font-weight:650}
+  .card-body p{margin:0 0 16px;color:var(--muted);font-size:.97rem;line-height:1.55}
+  .meta{display:flex;flex-wrap:wrap;gap:7px}
+  .meta span{
+    font-size:12px;color:var(--muted);background:#F5F5F7;border:1px solid var(--line);
+    padding:4px 9px;border-radius:8px;white-space:nowrap;
+  }
+  .card-link{display:inline-block;margin-top:18px;font-size:14px;font-weight:600;color:var(--blue)}
+  .project-card.wide .card-hit{display:grid;grid-template-columns:1.05fr .95fr;align-items:stretch}
+  .project-card.wide .cover{aspect-ratio:auto;height:100%;min-height:320px}
+  .project-card.wide .card-body{display:flex;flex-direction:column;justify-content:center;padding:38px 42px}
+
+  /* ---------- content ---------- */
+  .content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:18px}
+  .content-card{
+    display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;overflow:hidden;color:inherit;
+    transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .content-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(0,0,0,.07);border-color:var(--line-strong)}
+  .content-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .thumb{aspect-ratio:16 / 10;display:grid;place-items:center;position:relative}
+  .thumb svg{width:34px;height:34px;opacity:.82;color:#fff}
+  .thumb-1{background:linear-gradient(135deg,#6D9BF0,#3E6FCB)}
+  .thumb-2{background:linear-gradient(135deg,#A395F7,#7263D9)}
+  .thumb-3{background:linear-gradient(135deg,#63B7E6,#3585AE)}
+  .thumb-4{background:linear-gradient(135deg,#E4B565,#C18F35)}
+  .thumb-5{background:linear-gradient(135deg,#63C6A0,#349C76)}
+  .thumb-6{background:linear-gradient(135deg,#E48BAE,#C05C82)}
+  .thumb-7{background:linear-gradient(135deg,#8793A3,#546173)}
+  .thumb-8{background:linear-gradient(135deg,#E08585,#C05858)}
+  .content-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .content-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .badge{
+    display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:650;
+    padding:3px 7px;border-radius:6px;letter-spacing:.01em;white-space:nowrap;
+  }
+  .badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+  .badge-bili{background:#EAF6FF;color:#0B6BB5}
+  .badge-wechat{background:#EAF8EF;color:#13803F}
+  .content-top time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .content-body h3{
+    margin:0;font-size:13.5px;line-height:1.42;font-weight:600;letter-spacing:-.005em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .more-link{display:inline-flex;align-items:center;gap:6px;margin-top:28px;font-size:14px;font-weight:600}
+
+  /* ---------- contact ---------- */
+  .contact{padding-top:clamp(32px,5vw,56px)}
+  .contact-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:32px;
+    padding:clamp(36px,7vw,72px);text-align:center;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .contact-card::before{
+    content:"";position:absolute;inset:auto -20% -80% ;height:420px;pointer-events:none;
+    background:radial-gradient(50% 60% at 50% 40%, rgba(0,113,227,.10), rgba(0,113,227,0) 70%);
+  }
+  .contact-card > *{position:relative}
+  .contact-card h2{
+    margin:0 auto 14px;max-width:18ch;font-size:clamp(1.9rem,4.4vw,3rem);
+    letter-spacing:-.033em;line-height:1.1;font-weight:700;
+  }
+  .contact-sub{margin:0 auto;max-width:44ch;color:var(--muted);font-size:1.02rem}
+  .socials{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:30px;font-size:14px;color:var(--muted-2)}
+  .socials a{color:var(--muted);font-weight:500;transition:color .2s}
+  .socials a:hover{color:var(--text)}
+
+  /* ---------- footer ---------- */
+  .site-footer{
+    max-width:var(--max);margin:0 auto;padding:36px 24px 56px;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);
+  }
+  .site-footer .mono{font-size:12px}
+
+  /* ---------- dialogs ---------- */
+  dialog.modal{
+    position:fixed;inset:0;margin:auto;border:0;padding:0;
+    width:min(920px,calc(100vw - 32px));max-height:min(88vh,920px);
+    border-radius:28px;background:var(--surface);color:var(--text);
+    box-shadow:0 24px 80px rgba(0,0,0,.28);overflow:auto;overscroll-behavior:contain;
+  }
+  dialog.modal::backdrop{background:rgba(0,0,0,.30);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+  .modal-inner{padding:0 clamp(22px,4.4vw,52px) clamp(30px,5vw,52px)}
+  .modal-bar{
+    position:sticky;top:0;z-index:6;display:flex;justify-content:flex-end;
+    padding:14px 0 10px;margin:0 0 -4px;
+    background:linear-gradient(var(--surface) 62%, rgba(255,255,255,0));
+  }
+  .modal-close{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    display:grid;place-items:center;cursor:pointer;color:var(--text);
+    transition:background .2s ease, transform .2s ease;
+  }
+  .modal-close:hover{background:#F0F0F3}
+  .modal-close:active{transform:scale(.94)}
+  .modal-close svg{width:15px;height:15px}
+  .modal-head .eyebrow{margin-bottom:10px}
+  .modal-head h2{margin:0 0 14px;font-size:clamp(1.85rem,4vw,2.65rem);letter-spacing:-.032em;line-height:1.08}
+  .modal-overview{margin:0 0 18px;max-width:64ch;color:var(--muted);font-size:1.01rem;line-height:1.66}
+  .modal-meta{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
+  .modal-meta li{
+    font-size:12.5px;color:var(--muted);background:#F5F5F7;
+    border:1px solid var(--line);padding:5px 10px;border-radius:8px;
+  }
+  .modal-section{margin-top:clamp(28px,4vw,40px);padding-top:clamp(24px,3.4vw,32px);border-top:1px solid var(--line)}
+  .modal-section h3{
+    margin:0 0 16px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted-2);font-weight:600;
+  }
+  .diagram-btn{
+    display:block;width:100%;padding:14px;border:1px solid var(--line);border-radius:18px;
+    background:#FAFAFC;cursor:zoom-in;position:relative;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .diagram-btn:hover{border-color:var(--line-strong);background:#F7F7FA}
+  .diagram-btn svg{width:100%;height:auto}
+  .zoom-hint{
+    position:absolute;right:14px;bottom:12px;font-size:11.5px;color:var(--muted);
+    background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    padding:4px 9px;border-radius:8px;border:1px solid var(--line);
+  }
+  .challenges{display:grid;gap:12px}
+  .challenge{background:#FAFAFC;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .challenge h4{margin:0 0 7px;font-size:15px;letter-spacing:-.01em;font-weight:650}
+  .challenge p{margin:0;font-size:14px;line-height:1.62;color:var(--muted)}
+  .related{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .related-item{
+    display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px 18px;
+    background:#FAFAFC;border:1px solid var(--line);border-radius:14px;color:var(--text);
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .related-item:hover{background:#F5F5F7;border-color:var(--line-strong)}
+  .related-title{font-size:14px;font-weight:600;line-height:1.4}
+  .related-date{font-size:12px;color:var(--muted)}
+  .modal-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+  /* diagram */
+  .diagram{font-family:var(--font)}
+  .d-node{fill:#FFFFFF;stroke:#D2D2D7;stroke-width:1}
+  .d-accent{fill:#1D1D1F;stroke:#1D1D1F}
+  .d-label{font-size:13px;font-weight:600;fill:#1D1D1F;text-anchor:middle}
+  .d-sub{font-size:11px;font-weight:400;fill:#6E6E73;text-anchor:middle}
+  .d-inv{fill:#FFFFFF}
+  .d-inv-sub{fill:rgba(255,255,255,.62)}
+  .d-edge{fill:none;stroke:#A1A1A6;stroke-width:1.4}
+  .d-edge-dash{fill:none;stroke:#A1A1A6;stroke-width:1.4;stroke-dasharray:4 5}
+  .d-note{font-size:10.5px;fill:#6E6E73;text-anchor:middle;letter-spacing:.04em}
+  .d-group{fill:none;stroke:#C7C7CC;stroke-dasharray:4 6}
+  .d-layer{font-size:11px;font-weight:600;fill:#6E6E73;letter-spacing:.08em}
+
+  /* wechat dialog */
+  .modal-sm{width:min(420px,calc(100vw - 32px)) !important;text-align:center}
+  .modal-sm .modal-inner{padding-top:0}
+  .modal-sm h2{margin:0 0 6px;font-size:1.6rem;letter-spacing:-.025em}
+  .modal-sm .muted{color:var(--muted);font-size:14px;margin:0 0 22px}
+  .qr{
+    width:196px;height:196px;margin:0 auto 18px;background:#fff;border:1px solid var(--line);
+    border-radius:20px;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.06);
+  }
+  .qr svg{width:168px;height:168px}
+  .wechat-id{font-size:16px;font-weight:650;letter-spacing:.02em;margin:0 0 4px}
+  .qr-caption{font-size:11.5px;color:var(--muted);margin:0 0 20px}
+  .modal-sm .btn{width:100%}
+
+  /* lightbox */
+  dialog.lightbox{
+    position:fixed;inset:0;margin:auto;border:0;padding:0;
+    width:min(1200px,96vw);max-height:94vh;background:transparent;
+  }
+  dialog.lightbox::backdrop{background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .lightbox-stage{
+    position:relative;background:#fff;border-radius:20px;padding:clamp(16px,3vw,32px);
+    max-height:90vh;overflow:auto;
+  }
+  .lightbox-stage .modal-close{position:absolute;top:12px;right:12px;z-index:2}
+  .lightbox-stage #zoom-target svg{width:100%;height:auto;min-width:640px}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:28px;z-index:200;transform:translate(-50%,16px);
+    background:#1D1D1F;color:#fff;padding:11px 18px;border-radius:999px;
+    font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;
+    box-shadow:0 12px 32px rgba(0,0,0,.22);transition:opacity .24s ease, transform .24s ease;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* reveal */
+  .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease, transform .65s cubic-bezier(.22,1,.36,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  /* responsive */
+  @media (max-width: 860px){
+    .projects-grid{grid-template-columns:1fr}
+    .project-card.wide{grid-column:auto}
+    .project-card.wide .card-hit{display:block}
+    .project-card.wide .cover{aspect-ratio:16 / 9;min-height:0;height:auto}
+    .project-card.wide .card-body{padding:24px 26px 26px}
+  }
+  @media (max-width: 640px){
+    .nav{padding:0 18px}
+    .nav-links{gap:16px}
+    .nav-links a{font-size:13px}
+    .hero{padding-left:20px;padding-right:20px}
+    .hero h1{letter-spacing:-.03em}
+    .section{padding-left:20px;padding-right:20px}
+    .content-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .content-body{padding:11px 12px 13px}
+    .content-body h3{font-size:12.5px}
+    .content-top .badge{font-size:10px}
+    .content-top time{font-size:10px}
+    .thumb svg{width:26px;height:26px}
+    .card-body{padding:20px 20px 22px}
+    .site-footer{flex-direction:column}
+    .lightbox-stage #zoom-target svg{min-width:520px}
+    .related{grid-template-columns:1fr}
+  }
+  @media (max-width: 380px){
+    .content-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+    .js .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="#top" aria-label="sisilab，回到顶部">
+      <span class="brand-dot" aria-hidden="true"></span>sisilab
+    </a>
+    <div class="nav-links">
+      <a href="#projects">项目</a>
+      <a href="#contact">联系</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <p class="eyebrow">Sisi · AI Agent / 跨端应用</p>
+    <h1>把 AI Agent<br>做成真正可落地的产品。</h1>
+    <p class="hero-sub">
+      8 年字节跳动 / 爱奇艺音视频内核底蕴。专注 <strong>AI Agent 架构</strong>、<strong>Prompt 工程</strong>与<strong>跨端应用落地</strong>。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#projects">查看项目</a>
+      <a class="btn btn-ghost" href="https://github.com/liangqianqian666" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="section">
+    <div class="section-head reveal">
+      <p class="eyebrow">Selected Work</p>
+      <h2>项目</h2>
+      <p class="section-sub">从 0 到 1 的 AI 实践，以及支撑它们的底层工程能力。</p>
+    </div>
+
+    <div class="projects-grid">
+      <!-- AI 外教 -->
+      <article class="project-card reveal">
+        <a class="card-hit" href="#project-tutor" data-project="tutor" aria-haspopup="dialog">
+          <div class="cover">
+            <svg viewBox="0 0 640 400" role="img" aria-label="CCmamaEnglish AI 外教：实时语音管线与对话波形" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="tutorBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#0E1B2E"/>
+                  <stop offset="1" stop-color="#12302A"/>
+                </linearGradient>
+                <radialGradient id="tutorGlow" cx="78%" cy="12%" r="72%">
+                  <stop offset="0" stop-color="#2ED3B7" stop-opacity=".40"/>
+                  <stop offset=".65" stop-color="#2ED3B7" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="tutorWave" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#5BE8D2"/>
+                  <stop offset=".5" stop-color="#8FB0FF"/>
+                  <stop offset="1" stop-color="#5BE8D2"/>
+                </linearGradient>
+              </defs>
+              <rect width="640" height="400" fill="url(#tutorBg)"/>
+              <rect width="640" height="400" fill="url(#tutorGlow)"/>
+              <rect x="64" y="52" width="512" height="296" rx="26" fill="rgba(255,255,255,.055)" stroke="rgba(255,255,255,.14)"/>
+              <circle cx="118" cy="112" r="26" fill="rgba(91,232,210,.16)" stroke="rgba(91,232,210,.50)"/>
+              <text x="118" y="121" text-anchor="middle" fill="#CFFDF4" font-size="20" font-weight="700">CC</text>
+              <text x="160" y="107" fill="#FFFFFF" font-size="25" font-weight="650" letter-spacing="-.02em">CCmamaEnglish</text>
+              <text x="160" y="129" fill="rgba(255,255,255,.46)" font-size="11" letter-spacing=".09em">REALTIME VOICE TUTOR · AGENT</text>
+              <g stroke="url(#tutorWave)" stroke-width="4" stroke-linecap="round">
+                <line x1="108" y1="197" x2="108" y2="213"/>
+                <line x1="124" y1="189" x2="124" y2="221"/>
+                <line x1="140" y1="179" x2="140" y2="231"/>
+                <line x1="156" y1="191" x2="156" y2="219"/>
+                <line x1="172" y1="171" x2="172" y2="239"/>
+                <line x1="188" y1="183" x2="188" y2="227"/>
+                <line x1="204" y1="161" x2="204" y2="249"/>
+                <line x1="220" y1="175" x2="220" y2="235"/>
+                <line x1="236" y1="153" x2="236" y2="257"/>
+                <line x1="252" y1="185" x2="252" y2="225"/>
+                <line x1="268" y1="167" x2="268" y2="243"/>
+                <line x1="284" y1="193" x2="284" y2="217"/>
+                <line x1="300" y1="157" x2="300" y2="253"/>
+                <line x1="316" y1="169" x2="316" y2="241"/>
+                <line x1="332" y1="189" x2="332" y2="221"/>
+                <line x1="348" y1="149" x2="348" y2="261"/>
+                <line x1="364" y1="177" x2="364" y2="233"/>
+                <line x1="380" y1="165" x2="380" y2="245"/>
+                <line x1="396" y1="187" x2="396" y2="223"/>
+                <line x1="412" y1="159" x2="412" y2="251"/>
+                <line x1="428" y1="181" x2="428" y2="229"/>
+                <line x1="444" y1="171" x2="444" y2="239"/>
+                <line x1="460" y1="193" x2="460" y2="217"/>
+                <line x1="476" y1="179" x2="476" y2="231"/>
+                <line x1="492" y1="189" x2="492" y2="221"/>
+                <line x1="508" y1="195" x2="508" y2="215"/>
+                <line x1="524" y1="199" x2="524" y2="211"/>
+              </g>
+              <g font-size="10.5" fill="rgba(255,255,255,.72)" text-anchor="middle" letter-spacing=".06em">
+                <rect x="102" y="286" width="100" height="36" rx="18" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.15)"/>
+                <text x="152" y="308">VAD</text>
+                <rect x="214" y="286" width="100" height="36" rx="18" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.15)"/>
+                <text x="264" y="308">ASR</text>
+                <rect x="326" y="286" width="100" height="36" rx="18" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.15)"/>
+                <text x="376" y="308">LLM</text>
+                <rect x="438" y="286" width="100" height="36" rx="18" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.15)"/>
+                <text x="488" y="308">TTS</text>
+              </g>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><span class="chip chip-ai">AI Agent</span><span class="year">2026</span></div>
+            <h3>CCmamaEnglish · AI 外教</h3>
+            <p>面向 3–6 岁孩子的无屏实时英语外教：语音 Agent 实时对话，按 L1–L5 自适应难度。</p>
+            <div class="meta"><span>角色 · 独立开发</span><span>LiveKit</span><span>实时语音</span><span>LLM</span></div>
+            <span class="card-link">查看架构与挑战 →</span>
+          </div>
+        </a>
+      </article>
+
+      <!-- 戳气球 -->
+      <article class="project-card reveal">
+        <a class="card-hit" href="#project-balloon" data-project="balloon" aria-haspopup="dialog">
+          <div class="cover">
+            <svg viewBox="0 0 640 400" role="img" aria-label="戳气球游戏：手掌光标戳中彩色气球" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="balloonBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#EAF4FF"/>
+                  <stop offset="1" stop-color="#FBF2FF"/>
+                </linearGradient>
+                <radialGradient id="balloonShine" cx="32%" cy="26%" r="62%">
+                  <stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/>
+                  <stop offset=".5" stop-color="#FFFFFF" stop-opacity=".10"/>
+                  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="640" height="400" fill="url(#balloonBg)"/>
+              <path d="M544 160 C540 184 550 194 544 214" fill="none" stroke="#C7CDD8" stroke-width="2"/>
+              <ellipse cx="544" cy="112" rx="40" ry="48" fill="#8E7BFF"/>
+              <ellipse cx="544" cy="112" rx="40" ry="48" fill="url(#balloonShine)"/>
+              <path d="M544 160 l-7 9 h14 z" fill="#8E7BFF"/>
+              <path d="M300 170 C296 196 306 206 300 228" fill="none" stroke="#C7CDD8" stroke-width="2"/>
+              <ellipse cx="300" cy="118" rx="44" ry="52" fill="#FFB84D"/>
+              <ellipse cx="300" cy="118" rx="44" ry="52" fill="url(#balloonShine)"/>
+              <path d="M300 170 l-7 9 h14 z" fill="#FFB84D"/>
+              <path d="M150 222 C146 248 160 258 150 278" fill="none" stroke="#C7CDD8" stroke-width="2"/>
+              <ellipse cx="150" cy="150" rx="54" ry="64" fill="#FF6B6B"/>
+              <ellipse cx="150" cy="150" rx="54" ry="64" fill="url(#balloonShine)"/>
+              <path d="M150 214 l-8 10 h16 z" fill="#FF6B6B"/>
+              <path d="M252 320 C248 336 258 342 252 356" fill="none" stroke="#C7CDD8" stroke-width="2"/>
+              <ellipse cx="252" cy="286" rx="38" ry="44" fill="#2FBF8F"/>
+              <ellipse cx="252" cy="286" rx="38" ry="44" fill="url(#balloonShine)"/>
+              <path d="M252 330 l-7 9 h14 z" fill="#2FBF8F"/>
+              <path d="M432 238 C428 262 440 272 432 296" fill="none" stroke="#C7CDD8" stroke-width="2"/>
+              <ellipse cx="432" cy="168" rx="60" ry="70" fill="#4FB0FF"/>
+              <ellipse cx="432" cy="168" rx="60" ry="70" fill="url(#balloonShine)"/>
+              <path d="M432 238 l-8 10 h16 z" fill="#4FB0FF"/>
+              <circle cx="432" cy="168" r="78" fill="none" stroke="#0071E3" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 8"/>
+              <circle cx="432" cy="168" r="22" fill="#FFFFFF" fill-opacity=".92"/>
+              <circle cx="432" cy="168" r="22" fill="none" stroke="#0071E3" stroke-width="2.5"/>
+              <circle cx="432" cy="168" r="6" fill="#0071E3"/>
+              <text x="320" y="382" text-anchor="middle" fill="#6E6E73" font-size="12" letter-spacing=".10em">CAMERA → HAND TRACKING → POP</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><span class="chip chip-ai">体感交互</span><span class="year">2026</span></div>
+            <h3>戳气球 Balloon Pop</h3>
+            <p>用摄像头和手势玩的英语气球游戏：举手戳中对应颜色的气球，边玩边记单词。</p>
+            <div class="meta"><span>角色 · 独立开发</span><span>Canvas 2D</span><span>MediaPipe</span><span>间隔重复</span></div>
+            <span class="card-link">查看架构与挑战 →</span>
+          </div>
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section contact">
+    <div class="contact-card reveal">
+      <p class="eyebrow">Contact</p>
+      <h2>聊聊 AI Agent 与产品落地</h2>
+      <p class="contact-sub">如果你在做 AI 产品、Agent 架构或跨端应用，欢迎直接找我。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/liangqianqian666" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="socials">
+        <a href="https://github.com/liangqianqian666" target="_blank" rel="noopener">GitHub</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://liangqianqian666.github.io/baby-balloon-game/" target="_blank" rel="noopener">戳气球 Demo</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>© 2026 sisilab</span>
+  <span>Sisi · AI Agent / 跨端应用</span>
+</footer>
+
+<!-- ================= PROJECT DIALOG ================= -->
+<dialog id="project-dialog" class="modal" aria-labelledby="project-dialog-title">
+  <div class="modal-inner">
+    <div class="modal-bar">
+      <button class="modal-close" type="button" data-close aria-label="关闭项目详情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="modal-content"></div>
+  </div>
+</dialog>
+
+<!-- ================= LIGHTBOX ================= -->
+<dialog id="zoom-dialog" class="lightbox" aria-label="架构图放大">
+  <div class="lightbox-stage">
+    <button class="modal-close" type="button" data-close aria-label="关闭架构图">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div id="zoom-target"></div>
+  </div>
+</dialog>
+
+<!-- ================= PROJECT TEMPLATES ================= -->
+<template id="tpl-tutor">
+  <header class="modal-head">
+    <p class="eyebrow">AI Agent · 实时语音 · 2026</p>
+    <h2 id="project-dialog-title">CCmamaEnglish · AI 外教</h2>
+    <p class="modal-overview">面向 3–6 岁孩子的无屏实时英语外教：孩子端是只有开始/暂停的静默屏，后端由 LiveKit 实时语音管线（VAD → ASR → LLM → TTS）驱动，AI 跟着孩子的话题走，用 L1–L5 动态难度、三级支架和信号状态机把对话维持在 i+1。</p>
+    <ul class="modal-meta">
+      <li>角色 · 独立开发</li><li>LiveKit Agents</li><li>Python</li><li>ASR · LLM · TTS</li><li>实时语音</li>
+    </ul>
+  </header>
+
+  <section class="modal-section">
+    <h3>架构图</h3>
+    <button class="diagram-btn" type="button" data-zoom aria-label="放大 CCmamaEnglish 架构图">
+      <svg class="diagram" viewBox="0 0 940 380" role="img" aria-label="CCmamaEnglish 架构图：孩子端 H5 静默屏通过 WebRTC 接入 LiveKit Agents 网关，语音管线为 VAD、ASR、LLM、TTS；网关依赖 AgentProfile 接口，ChildEnglishProfile 提供信号状态机、L1–L5 约束卡与三级支架；会话结束后生成家长报告">
+        <defs>
+          <marker id="arrow-tutor" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#A1A1A6"/>
+          </marker>
+        </defs>
+        <rect width="940" height="380" rx="14" fill="#FAFAFC"/>
+
+        <g>
+          <rect class="d-node" x="18" y="120" width="136" height="72" rx="12"/>
+          <text class="d-label" x="86" y="148">孩子端 H5</text>
+          <text class="d-sub" x="86" y="166">静默屏 · 音频进出</text>
+        </g>
+        <g>
+          <rect class="d-node" x="18" y="236" width="136" height="72" rx="12"/>
+          <text class="d-label" x="86" y="262">家长报告</text>
+          <text class="d-sub" x="86" y="280">转写 + 指标</text>
+          <text class="d-sub" x="86" y="295">不存原始音频</text>
+        </g>
+
+        <rect class="d-group" x="184" y="40" width="456" height="280" rx="18"/>
+        <text class="d-note" x="412" y="30">LIVEKIT AGENTS 网关</text>
+        <text class="d-note" x="412" y="66">全流式语音管线 · 目标 TTFT &lt; 800ms</text>
+
+        <g>
+          <rect class="d-node" x="200" y="78" width="88" height="56" rx="12"/>
+          <text class="d-label" x="244" y="103">VAD</text>
+          <text class="d-sub" x="244" y="120">Silero</text>
+        </g>
+        <g>
+          <rect class="d-node" x="310" y="78" width="100" height="56" rx="12"/>
+          <text class="d-label" x="360" y="103">ASR</text>
+          <text class="d-sub" x="360" y="120">Paraformer</text>
+        </g>
+        <g>
+          <rect class="d-node d-accent" x="432" y="78" width="84" height="56" rx="12"/>
+          <text class="d-label d-inv" x="474" y="103">LLM</text>
+          <text class="d-sub d-inv-sub" x="474" y="120">Qwen</text>
+        </g>
+        <g>
+          <rect class="d-node" x="538" y="78" width="86" height="56" rx="12"/>
+          <text class="d-label" x="581" y="103">TTS</text>
+          <text class="d-sub" x="581" y="120">CosyVoice</text>
+        </g>
+        <path class="d-edge" d="M288 106 H306" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M410 106 H428" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M516 106 H534" marker-end="url(#arrow-tutor)"/>
+
+        <g>
+          <rect class="d-node" x="200" y="158" width="424" height="68" rx="12"/>
+          <text class="d-label" x="412" y="180">会话编排</text>
+          <text class="d-sub" x="412" y="198">保守打断 · 整句去重 · 逐轮 TTFT</text>
+          <text class="d-sub" x="412" y="214">长静默自动温柔收尾 → 家长报告</text>
+        </g>
+        <text class="d-note" x="412" y="262">WebRTC 建连 · 轮次判定 · Barge-in</text>
+
+        <rect class="d-group" x="696" y="40" width="228" height="280" rx="18"/>
+        <text class="d-note" x="810" y="30">AGENT PROFILE SEAM</text>
+        <g>
+          <rect class="d-node d-accent" x="712" y="68" width="196" height="58" rx="12"/>
+          <text class="d-label d-inv" x="810" y="93">ChildEnglishProfile</text>
+          <text class="d-sub d-inv-sub" x="810" y="111">事件进 / 指令出</text>
+        </g>
+        <g>
+          <rect class="d-node" x="712" y="140" width="196" height="44" rx="12"/>
+          <text class="d-label" x="810" y="159">信号状态机</text>
+          <text class="d-sub" x="810" y="175">对答如流 / 部分成功 / 卡壳 / 静默</text>
+        </g>
+        <g>
+          <rect class="d-node" x="712" y="190" width="196" height="44" rx="12"/>
+          <text class="d-label" x="810" y="209">L1–L5 动态难度</text>
+          <text class="d-sub" x="810" y="225">词汇池 · 句型 · 语速 · 句长</text>
+        </g>
+        <g>
+          <rect class="d-node" x="712" y="240" width="196" height="46" rx="12"/>
+          <text class="d-label" x="810" y="260">三级支架</text>
+          <text class="d-sub" x="810" y="276">沉浸启发 → 支架 → 重置话题</text>
+        </g>
+
+        <path class="d-edge" d="M154 156 H180" marker-start="url(#arrow-tutor)" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M640 156 H692" marker-start="url(#arrow-tutor)" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M184 272 H158" marker-end="url(#arrow-tutor)"/>
+
+        <text class="d-note" x="470" y="358">数据只存转写文本与信号指标 · 不存原始音频</text>
+      </svg>
+      <span class="zoom-hint">点击放大</span>
+    </button>
+  </section>
+
+  <section class="modal-section">
+    <h3>核心技术挑战</h3>
+    <div class="challenges">
+      <article class="challenge">
+        <h4>听懂孩子的每一句：三路信号融合</h4>
+        <p>把孩子的应答按 ASR 文本、置信度与时间分成「对答如流 / 部分成功 / 卡壳 / 静默」；中文求助和连续静默也能被识别成卡壳，而不是简单判错。</p>
+      </article>
+      <article class="challenge">
+        <h4>i+1 难度自适应：只自动升级，不擅自降级</h4>
+        <p>L1–L5 用词汇池、句型模板、语速与句长四维约束控制语言难度；对答如流自动升级，卡壳不自动降级，而是写进家长报告由家长决定。</p>
+      </article>
+      <article class="challenge">
+        <h4>实时语音的打断与延迟</h4>
+        <p>全双工 + 保守打断（VAD 加极短 ASR 确认），避免孩子环境里的误触发；逐轮统计 TTFT，长静默自动温柔收尾并生成家长报告。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="modal-section">
+    <h3>演示</h3>
+    <p class="modal-overview">5 分钟真实对话演示视频录制中：低延迟实时对话、Level 自动升级、三级支架触发与家长报告。（源码私有，可面试现场演示）</p>
+  </section>
+</template>
+
+<template id="tpl-balloon">
+  <header class="modal-head">
+    <p class="eyebrow">体感游戏 · 2026</p>
+    <h2 id="project-dialog-title">戳气球 Balloon Pop</h2>
+    <p class="modal-overview">面向幼儿的英语体感游戏：摄像头识别手掌位置，孩子举手戳中语音提示的对应颜色气球。内建 14 个专题词库、艾宾浩斯间隔重复选词与掌握度模型，纯前端、零后端，打开网页就能玩。</p>
+    <ul class="modal-meta">
+      <li>角色 · 独立开发</li><li>Canvas 2D</li><li>MediaPipe Hands</li><li>间隔重复</li><li>体感交互</li>
+    </ul>
+  </header>
+
+  <section class="modal-section">
+    <h3>架构图</h3>
+    <button class="diagram-btn" type="button" data-zoom aria-label="放大戳气球架构图">
+      <svg class="diagram" viewBox="0 0 880 420" role="img" aria-label="戳气球架构图：摄像头经 MediaPipe Hands 与 HandCursor 输入 Game 状态机；数据层 config、levels、spaced-rep 单向驱动逻辑层；逻辑层单向驱动 Canvas 渲染与 DOM UI">
+        <defs>
+          <marker id="arrow-balloon" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#A1A1A6"/>
+          </marker>
+        </defs>
+        <rect width="880" height="420" rx="14" fill="#FAFAFC"/>
+
+        <g>
+          <rect class="d-node" x="16" y="58" width="136" height="60" rx="12"/>
+          <text class="d-label" x="84" y="84">Camera</text>
+          <text class="d-sub" x="84" y="101">浏览器采集</text>
+        </g>
+        <g>
+          <rect class="d-node d-accent" x="16" y="148" width="136" height="60" rx="12"/>
+          <text class="d-label d-inv" x="84" y="174">MediaPipe Hands</text>
+          <text class="d-sub d-inv-sub" x="84" y="191">手部关键点</text>
+        </g>
+        <g>
+          <rect class="d-node" x="16" y="238" width="136" height="60" rx="12"/>
+          <text class="d-label" x="84" y="264">HandCursor</text>
+          <text class="d-sub" x="84" y="281">手掌光标 · 停留命中</text>
+        </g>
+        <path class="d-edge" d="M84 118 V144" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M84 208 V234" marker-end="url(#arrow-balloon)"/>
+
+        <rect class="d-group" x="176" y="24" width="688" height="112" rx="18"/>
+        <text class="d-layer" x="192" y="46">数据层</text>
+        <g>
+          <rect class="d-node" x="192" y="56" width="200" height="64" rx="12"/>
+          <text class="d-label" x="292" y="83">config.js</text>
+          <text class="d-sub" x="292" y="101">玩法 / 阈值 / 奖励参数</text>
+        </g>
+        <g>
+          <rect class="d-node" x="408" y="56" width="200" height="64" rx="12"/>
+          <text class="d-label" x="508" y="83">levels.js</text>
+          <text class="d-sub" x="508" y="101">14 个专题词库 · 提示话术</text>
+        </g>
+        <g>
+          <rect class="d-node" x="624" y="56" width="224" height="64" rx="12"/>
+          <text class="d-label" x="736" y="83">spaced-rep.js</text>
+          <text class="d-sub" x="736" y="101">掌握度 · 艾宾浩斯遗忘权重</text>
+        </g>
+
+        <rect class="d-group" x="176" y="152" width="688" height="136" rx="18"/>
+        <text class="d-layer" x="192" y="174">逻辑层</text>
+        <g>
+          <rect class="d-node d-accent" x="192" y="184" width="656" height="88" rx="12"/>
+          <text class="d-label d-inv" x="520" y="210">Game · 显式状态机</text>
+          <text class="d-sub d-inv-sub" x="520" y="230">IDLE → PLAYING ⇄ TRANSITION → COMPLETE → IDLE</text>
+          <text class="d-sub d-inv-sub" x="520" y="248">碰撞 / 计分 · roundId 代际守卫 · 托管定时器</text>
+        </g>
+
+        <rect class="d-group" x="176" y="304" width="688" height="100" rx="18"/>
+        <text class="d-layer" x="192" y="326">渲染层</text>
+        <g>
+          <rect class="d-node" x="192" y="336" width="320" height="56" rx="12"/>
+          <text class="d-label" x="352" y="360">Renderer · Canvas 2D</text>
+          <text class="d-sub" x="352" y="378">纯渲染，只读状态</text>
+        </g>
+        <g>
+          <rect class="d-node" x="528" y="336" width="320" height="56" rx="12"/>
+          <text class="d-label" x="688" y="360">UI · DOM</text>
+          <text class="d-sub" x="688" y="378">提示 / 计分 / 关卡选择</text>
+        </g>
+
+        <path class="d-edge" d="M292 120 V180" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M508 120 V180" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M736 120 V180" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M152 268 H188" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M352 272 V332" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M688 272 V332" marker-end="url(#arrow-balloon)"/>
+
+        <text class="d-note" x="430" y="414">学习数据与埋点只写 localStorage</text>
+      </svg>
+      <span class="zoom-hint">点击放大</span>
+    </button>
+  </section>
+
+  <section class="modal-section">
+    <h3>核心技术挑战</h3>
+    <div class="challenges">
+      <article class="challenge">
+        <h4>手势抖动与误触</h4>
+        <p>儿童手势移动快、关键点会抖：用停留阈值（约 200ms 连续命中）、放大的命中半径和新生气球免疫帧，把随机抖动挡在判定之外。</p>
+      </article>
+      <article class="challenge">
+        <h4>异步语音与游戏推进的竞态</h4>
+        <p>答对后要播语音、延时推进再补位：用显式状态机校验转换 + roundId 代际守卫 + 统一托管定时器，让过期回调和切关残留全部作废。</p>
+      </article>
+      <article class="challenge">
+        <h4>玩得下去，也学得进去</h4>
+        <p>14 个专题词库配合掌握度阈值与艾宾浩斯遗忘权重，按「新词 40% / 需复习 40% / 已掌握 20%」配比选词，不用背词表也能持续复习。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="modal-section">
+    <h3>演示与源码</h3>
+    <div class="modal-links">
+      <a class="btn btn-primary" href="https://liangqianqian666.github.io/baby-balloon-game/" target="_blank" rel="noopener">在线试玩</a>
+      <a class="btn btn-ghost" href="https://github.com/liangqianqian666/baby-balloon-game" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </section>
+</template>
+
+<script>
+(() => {
+  'use strict';
+
+  const html = document.documentElement;
+  const projectDialog = document.getElementById('project-dialog');
+  const zoomDialog = document.getElementById('zoom-dialog');
+  const modalContent = document.getElementById('modal-content');
+  const zoomTarget = document.getElementById('zoom-target');
+  const dialogs = [projectDialog, zoomDialog];
+
+  /* ---------- scroll lock ---------- */
+  function refreshLock() {
+    const open = dialogs.some(d => d.open);
+    document.body.classList.toggle('modal-open', open);
+    html.style.overflow = open ? 'hidden' : '';
+  }
+  dialogs.forEach(d => d.addEventListener('close', refreshLock));
+
+  /* ---------- project dialog ---------- */
+  function openProject(slug, setHash) {
+    const tpl = document.getElementById('tpl-' + slug);
+    if (!tpl) return;
+    modalContent.replaceChildren(tpl.content.cloneNode(true));
+    if (!projectDialog.open) projectDialog.showModal();
+    refreshLock();
+    requestAnimationFrame(() => projectDialog.querySelector('.modal-close')?.focus());
+    if (setHash !== false) {
+      try { history.replaceState(null, '', '#project-' + slug); }
+      catch (_) { location.hash = 'project-' + slug; }
+    }
+  }
+
+  function closeProject() {
+    if (projectDialog.open) projectDialog.close();
+    if (location.hash.indexOf('#project-') === 0) {
+      try { history.replaceState(null, '', location.pathname + location.search); }
+      catch (_) { location.hash = ''; }
+    }
+  }
+
+  document.querySelectorAll('[data-project]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      openProject(el.getAttribute('data-project'));
+    });
+  });
+
+  projectDialog.addEventListener('click', e => {
+    if (e.target === projectDialog) { closeProject(); return; }
+    const zoomBtn = e.target.closest('[data-zoom]');
+    if (zoomBtn) {
+      const svg = zoomBtn.querySelector('svg');
+      if (svg) openZoom(svg);
+    }
+  });
+
+  projectDialog.addEventListener('close', () => {
+    if (location.hash.indexOf('#project-') === 0) {
+      try { history.replaceState(null, '', location.pathname + location.search); }
+      catch (_) { location.hash = ''; }
+    }
+  });
+
+  /* ---------- close buttons ---------- */
+  document.querySelectorAll('dialog [data-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.closest('dialog');
+      if (d) d.close();
+    });
+  });
+
+  /* ---------- diagram lightbox ---------- */
+  function openZoom(svg) {
+    zoomTarget.replaceChildren(svg.cloneNode(true));
+    if (!zoomDialog.open) zoomDialog.showModal();
+    refreshLock();
+    requestAnimationFrame(() => zoomDialog.querySelector('[data-close]')?.focus());
+  }
+  zoomDialog.addEventListener('click', e => {
+    if (e.target === zoomDialog) zoomDialog.close();
+  });
+  zoomDialog.addEventListener('close', () => {
+    zoomTarget.replaceChildren();
+    refreshLock();
+  });
+
+  /* ---------- hash deep link ---------- */
+  function syncHash() {
+    const m = location.hash.match(/^#project-([a-z0-9-]+)$/);
+    if (m) {
+      if (!projectDialog.open) openProject(m[1], false);
+    } else if (projectDialog.open) {
+      projectDialog.close();
+    }
+  }
+  syncHash();
+  window.addEventListener('hashchange', syncHash);
+
+  /* ---------- nav shadow ---------- */
+  const navWrap = document.querySelector('.nav-wrap');
+  const onScroll = () => navWrap.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------- reveal on scroll ---------- */
+  html.classList.remove('no-js');
+  html.classList.add('js');
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
+})();
+</script>
+</body>
+</html>

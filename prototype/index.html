@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sisi · AI Agent 架构 / 跨端应用</title>
+<meta name="description" content="Sisi 的个人主页：8 年字节跳动 / 爱奇艺音视频内核底蕴，专注 AI Agent 架构、Prompt 工程与跨端应用落地。">
+<meta name="theme-color" content="#F5F5F7">
+<meta property="og:title" content="Sisi · AI Agent 架构 / 跨端应用">
+<meta property="og:description" content="8 年字节跳动 / 爱奇艺音视频内核底蕴，专注 AI Agent 架构、Prompt 工程与跨端应用落地。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sisilab.me/">
+<meta property="og:image" content="https://sisilab.me/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D1D1F'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23F5F5F7'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F5F5F7;
+    --surface:#FFFFFF;
+    --text:#1D1D1F;
+    --muted:#6E6E73;
+    --muted-2:#86868B;
+    --line:rgba(0,0,0,.08);
+    --line-strong:rgba(0,0,0,.16);
+    --blue:#0071E3;
+    --blue-deep:#0062C4;
+    --radius:24px;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.06);
+    --shadow-hover:0 2px 6px rgba(0,0,0,.05), 0 24px 56px rgba(0,0,0,.10);
+    --max:1120px;
+    --nav-h:56px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 20px);scrollbar-gutter:stable}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.5;
+  }
+  body.modal-open{overflow:hidden}
+  img,svg{display:block;max-width:100%}
+  a{color:var(--blue);text-decoration:none}
+  button{font:inherit;color:inherit}
+  [hidden]{display:none !important}
+  ::selection{background:rgba(0,113,227,.18)}
+  .skip-link{
+    position:fixed;top:8px;left:8px;z-index:200;background:var(--text);color:#fff;
+    padding:10px 16px;border-radius:10px;transform:translateY(-160%);transition:transform .2s;
+  }
+  .skip-link:focus{transform:none}
+  .mono{font-family:var(--mono);font-size:.92em}
+  .eyebrow{
+    font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+    font-weight:600;margin:0 0 14px;
+  }
+
+  /* ---------- nav ---------- */
+  .nav-wrap{
+    position:fixed;inset:0 0 auto;z-index:50;
+    background:rgba(245,245,247,.72);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid transparent;
+    transition:border-color .25s ease;
+  }
+  .nav-wrap.scrolled{border-bottom-color:var(--line)}
+  .nav{
+    max-width:var(--max);margin:0 auto;height:var(--nav-h);
+    display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+  }
+  .brand{
+    display:inline-flex;align-items:center;gap:9px;color:var(--text);
+    font-weight:650;letter-spacing:-.01em;font-size:16px;
+  }
+  .brand-dot{width:9px;height:9px;border-radius:50%;background:var(--text);flex:none}
+  .nav-links{display:flex;gap:clamp(18px,3vw,32px)}
+  .nav-links a{color:var(--muted);font-size:14px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;isolation:isolate;max-width:var(--max);margin:0 auto;text-align:center;
+    padding:calc(var(--nav-h) + clamp(72px,11vw,128px)) 24px clamp(72px,9vw,104px);
+    overflow:clip;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:-24% -14% auto;height:760px;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(52% 54% at 50% 30%, rgba(0,113,227,.10), rgba(0,113,227,0) 72%),
+      radial-gradient(34% 40% at 72% 12%, rgba(124,92,255,.08), rgba(124,92,255,0) 70%);
+  }
+  .hero h1{
+    margin:0 auto;max-width:18em;font-size:clamp(2.55rem,6.6vw,5.1rem);
+    line-height:1.03;letter-spacing:-.038em;font-weight:700;
+  }
+  .hero-sub{
+    max-width:47ch;margin:clamp(20px,3vw,28px) auto 0;color:var(--muted);
+    font-size:clamp(1.02rem,1.9vw,1.3rem);line-height:1.6;
+  }
+  .hero-sub strong{color:var(--text);font-weight:600}
+  .hero-actions{
+    display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+    gap:12px;margin-top:clamp(28px,4vw,40px);
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 22px;border-radius:999px;font-size:15px;font-weight:600;
+    border:1px solid transparent;cursor:pointer;
+    transition:transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--text);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .btn-primary:hover{background:#000;transform:translateY(-1px)}
+  .btn-ghost{
+    background:rgba(255,255,255,.72);border-color:var(--line-strong);color:var(--text);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  }
+  .btn-ghost:hover{background:#fff;transform:translateY(-1px)}
+  .email-reveal{
+    background:none;border:0;padding:12px 8px;color:var(--blue);
+    font-size:14px;font-weight:600;cursor:pointer;border-radius:10px;
+  }
+  .email-reveal:hover{color:var(--blue-deep)}
+  .email-line{
+    display:inline-flex;align-items:center;padding:11px 16px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:14px;font-weight:500;
+    color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.04);
+  }
+  .hero-note{margin:20px 0 0;font-size:13px;color:var(--muted)}
+  .hero-note .mono{color:var(--muted)}
+
+  /* ---------- sections ---------- */
+  .section{max-width:var(--max);margin:0 auto;padding:clamp(64px,8vw,96px) 24px}
+  .section-head{max-width:62ch;margin-bottom:clamp(28px,4vw,44px)}
+  .section-head h2{
+    margin:0 0 12px;font-size:clamp(2rem,4.6vw,3.15rem);
+    letter-spacing:-.032em;line-height:1.08;font-weight:700;
+  }
+  .section-sub{margin:0;color:var(--muted);font-size:clamp(1rem,1.6vw,1.08rem)}
+
+  /* ---------- projects ---------- */
+  .projects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  .project-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+    transition:transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease;
+  }
+  .project-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+  .project-card.wide{grid-column:1 / -1}
+  .card-hit{display:block;width:100%;height:100%;color:inherit;text-align:left}
+  .card-hit:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  .cover{aspect-ratio:16 / 10;overflow:hidden;background:#EDEDF0}
+  .cover svg{width:100%;height:100%}
+  .card-body{padding:24px 26px 26px}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .chip{
+    display:inline-flex;align-items:center;font-size:12px;font-weight:650;
+    padding:4px 10px;border-radius:999px;background:#F1F1F4;color:var(--muted);letter-spacing:.01em;
+  }
+  .chip-ai{background:rgba(0,113,227,.10);color:var(--blue-deep)}
+  .chip-media{background:rgba(124,92,255,.11);color:#5B45D6}
+  .year{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .card-body h3{margin:0 0 8px;font-size:1.32rem;letter-spacing:-.02em;font-weight:650}
+  .card-body p{margin:0 0 16px;color:var(--muted);font-size:.97rem;line-height:1.55}
+  .meta{display:flex;flex-wrap:wrap;gap:7px}
+  .meta span{
+    font-size:12px;color:var(--muted);background:#F5F5F7;border:1px solid var(--line);
+    padding:4px 9px;border-radius:8px;white-space:nowrap;
+  }
+  .card-link{display:inline-block;margin-top:18px;font-size:14px;font-weight:600;color:var(--blue)}
+  .project-card.wide .card-hit{display:grid;grid-template-columns:1.05fr .95fr;align-items:stretch}
+  .project-card.wide .cover{aspect-ratio:auto;height:100%;min-height:320px}
+  .project-card.wide .card-body{display:flex;flex-direction:column;justify-content:center;padding:38px 42px}
+
+  /* ---------- content ---------- */
+  .content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:18px}
+  .content-card{
+    display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;overflow:hidden;color:inherit;
+    transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .content-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(0,0,0,.07);border-color:var(--line-strong)}
+  .content-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .thumb{aspect-ratio:16 / 10;display:grid;place-items:center;position:relative}
+  .thumb svg{width:34px;height:34px;opacity:.82;color:#fff}
+  .thumb-1{background:linear-gradient(135deg,#6D9BF0,#3E6FCB)}
+  .thumb-2{background:linear-gradient(135deg,#A395F7,#7263D9)}
+  .thumb-3{background:linear-gradient(135deg,#63B7E6,#3585AE)}
+  .thumb-4{background:linear-gradient(135deg,#E4B565,#C18F35)}
+  .thumb-5{background:linear-gradient(135deg,#63C6A0,#349C76)}
+  .thumb-6{background:linear-gradient(135deg,#E48BAE,#C05C82)}
+  .thumb-7{background:linear-gradient(135deg,#8793A3,#546173)}
+  .thumb-8{background:linear-gradient(135deg,#E08585,#C05858)}
+  .content-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .content-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .badge{
+    display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:650;
+    padding:3px 7px;border-radius:6px;letter-spacing:.01em;white-space:nowrap;
+  }
+  .badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+  .badge-bili{background:#EAF6FF;color:#0B6BB5}
+  .badge-wechat{background:#EAF8EF;color:#13803F}
+  .content-top time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .content-body h3{
+    margin:0;font-size:13.5px;line-height:1.42;font-weight:600;letter-spacing:-.005em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .more-link{display:inline-flex;align-items:center;gap:6px;margin-top:28px;font-size:14px;font-weight:600}
+
+  /* ---------- contact ---------- */
+  .contact{padding-top:clamp(32px,5vw,56px)}
+  .contact-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:32px;
+    padding:clamp(36px,7vw,72px);text-align:center;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .contact-card::before{
+    content:"";position:absolute;inset:auto -20% -80% ;height:420px;pointer-events:none;
+    background:radial-gradient(50% 60% at 50% 40%, rgba(0,113,227,.10), rgba(0,113,227,0) 70%);
+  }
+  .contact-card > *{position:relative}
+  .contact-card h2{
+    margin:0 auto 14px;max-width:18ch;font-size:clamp(1.9rem,4.4vw,3rem);
+    letter-spacing:-.033em;line-height:1.1;font-weight:700;
+  }
+  .contact-sub{margin:0 auto;max-width:44ch;color:var(--muted);font-size:1.02rem}
+  .socials{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:30px;font-size:14px;color:var(--muted-2)}
+  .socials a{color:var(--muted);font-weight:500;transition:color .2s}
+  .socials a:hover{color:var(--text)}
+
+  /* ---------- footer ---------- */
+  .site-footer{
+    max-width:var(--max);margin:0 auto;padding:36px 24px 56px;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);
+  }
+  .site-footer .mono{font-size:12px}
+
+  /* ---------- dialogs ---------- */
+  dialog.modal{
+    position:fixed;inset:0;margin:auto;border:0;padding:0;
+    width:min(920px,calc(100vw - 32px));max-height:min(88vh,920px);
+    border-radius:28px;background:var(--surface);color:var(--text);
+    box-shadow:0 24px 80px rgba(0,0,0,.28);overflow:auto;overscroll-behavior:contain;
+  }
+  dialog.modal::backdrop{background:rgba(0,0,0,.30);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+  .modal-inner{padding:0 clamp(22px,4.4vw,52px) clamp(30px,5vw,52px)}
+  .modal-bar{
+    position:sticky;top:0;z-index:6;display:flex;justify-content:flex-end;
+    padding:14px 0 10px;margin:0 0 -4px;
+    background:linear-gradient(var(--surface) 62%, rgba(255,255,255,0));
+  }
+  .modal-close{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    display:grid;place-items:center;cursor:pointer;color:var(--text);
+    transition:background .2s ease, transform .2s ease;
+  }
+  .modal-close:hover{background:#F0F0F3}
+  .modal-close:active{transform:scale(.94)}
+  .modal-close svg{width:15px;height:15px}
+  .modal-head .eyebrow{margin-bottom:10px}
+  .modal-head h2{margin:0 0 14px;font-size:clamp(1.85rem,4vw,2.65rem);letter-spacing:-.032em;line-height:1.08}
+  .modal-overview{margin:0 0 18px;max-width:64ch;color:var(--muted);font-size:1.01rem;line-height:1.66}
+  .modal-meta{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
+  .modal-meta li{
+    font-size:12.5px;color:var(--muted);background:#F5F5F7;
+    border:1px solid var(--line);padding:5px 10px;border-radius:8px;
+  }
+  .modal-section{margin-top:clamp(28px,4vw,40px);padding-top:clamp(24px,3.4vw,32px);border-top:1px solid var(--line)}
+  .modal-section h3{
+    margin:0 0 16px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted-2);font-weight:600;
+  }
+  .diagram-btn{
+    display:block;width:100%;padding:14px;border:1px solid var(--line);border-radius:18px;
+    background:#FAFAFC;cursor:zoom-in;position:relative;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .diagram-btn:hover{border-color:var(--line-strong);background:#F7F7FA}
+  .diagram-btn svg{width:100%;height:auto}
+  .zoom-hint{
+    position:absolute;right:14px;bottom:12px;font-size:11.5px;color:var(--muted);
+    background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    padding:4px 9px;border-radius:8px;border:1px solid var(--line);
+  }
+  .challenges{display:grid;gap:12px}
+  .challenge{background:#FAFAFC;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .challenge h4{margin:0 0 7px;font-size:15px;letter-spacing:-.01em;font-weight:650}
+  .challenge p{margin:0;font-size:14px;line-height:1.62;color:var(--muted)}
+  .related{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .related-item{
+    display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px 18px;
+    background:#FAFAFC;border:1px solid var(--line);border-radius:14px;color:var(--text);
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .related-item:hover{background:#F5F5F7;border-color:var(--line-strong)}
+  .related-title{font-size:14px;font-weight:600;line-height:1.4}
+  .related-date{font-size:12px;color:var(--muted)}
+  .modal-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+  /* diagram */
+  .diagram{font-family:var(--font)}
+  .d-node{fill:#FFFFFF;stroke:#D2D2D7;stroke-width:1}
+  .d-accent{fill:#1D1D1F;stroke:#1D1D1F}
+  .d-label{font-size:13px;font-weight:600;fill:#1D1D1F;text-anchor:middle}
+  .d-sub{font-size:11px;font-weight:400;fill:#6E6E73;text-anchor:middle}
+  .d-inv{fill:#FFFFFF}
+  .d-inv-sub{fill:rgba(255,255,255,.62)}
+  .d-edge{fill:none;stroke:#A1A1A6;stroke-width:1.4}
+  .d-edge-dash{fill:none;stroke:#A1A1A6;stroke-width:1.4;stroke-dasharray:4 5}
+  .d-note{font-size:10.5px;fill:#6E6E73;text-anchor:middle;letter-spacing:.04em}
+  .d-group{fill:none;stroke:#C7C7CC;stroke-dasharray:4 6}
+
+  /* wechat dialog */
+  .modal-sm{width:min(420px,calc(100vw - 32px)) !important;text-align:center}
+  .modal-sm .modal-inner{padding-top:0}
+  .modal-sm h2{margin:0 0 6px;font-size:1.6rem;letter-spacing:-.025em}
+  .modal-sm .muted{color:var(--muted);font-size:14px;margin:0 0 22px}
+  .qr{
+    width:196px;height:196px;margin:0 auto 18px;background:#fff;border:1px solid var(--line);
+    border-radius:20px;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.06);
+  }
+  .qr svg{width:168px;height:168px}
+  .wechat-id{font-size:16px;font-weight:650;letter-spacing:.02em;margin:0 0 4px}
+  .qr-caption{font-size:11.5px;color:var(--muted);margin:0 0 20px}
+  .modal-sm .btn{width:100%}
+
+  /* lightbox */
+  dialog.lightbox{
+    position:fixed;inset:0;margin:auto;border:0;padding:0;
+    width:min(1200px,96vw);max-height:94vh;background:transparent;
+  }
+  dialog.lightbox::backdrop{background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .lightbox-stage{
+    position:relative;background:#fff;border-radius:20px;padding:clamp(16px,3vw,32px);
+    max-height:90vh;overflow:auto;
+  }
+  .lightbox-stage .modal-close{position:absolute;top:12px;right:12px;z-index:2}
+  .lightbox-stage #zoom-target svg{width:100%;height:auto;min-width:640px}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:28px;z-index:200;transform:translate(-50%,16px);
+    background:#1D1D1F;color:#fff;padding:11px 18px;border-radius:999px;
+    font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;
+    box-shadow:0 12px 32px rgba(0,0,0,.22);transition:opacity .24s ease, transform .24s ease;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* reveal */
+  .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease, transform .65s cubic-bezier(.22,1,.36,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  /* responsive */
+  @media (max-width: 860px){
+    .projects-grid{grid-template-columns:1fr}
+    .project-card.wide{grid-column:auto}
+    .project-card.wide .card-hit{display:block}
+    .project-card.wide .cover{aspect-ratio:16 / 9;min-height:0;height:auto}
+    .project-card.wide .card-body{padding:24px 26px 26px}
+  }
+  @media (max-width: 640px){
+    .nav{padding:0 18px}
+    .nav-links{gap:16px}
+    .nav-links a{font-size:13px}
+    .hero{padding-left:20px;padding-right:20px}
+    .hero h1{letter-spacing:-.03em}
+    .section{padding-left:20px;padding-right:20px}
+    .content-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .content-body{padding:11px 12px 13px}
+    .content-body h3{font-size:12.5px}
+    .content-top .badge{font-size:10px}
+    .content-top time{font-size:10px}
+    .thumb svg{width:26px;height:26px}
+    .card-body{padding:20px 20px 22px}
+    .site-footer{flex-direction:column}
+    .lightbox-stage #zoom-target svg{min-width:520px}
+    .related{grid-template-columns:1fr}
+  }
+  @media (max-width: 380px){
+    .content-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+    .js .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="#top" aria-label="sisilab，回到顶部">
+      <span class="brand-dot" aria-hidden="true"></span>sisilab
+    </a>
+    <div class="nav-links">
+      <a href="#projects">项目</a>
+      <a href="#contents">内容</a>
+      <a href="#contact">联系</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <p class="eyebrow">Sisi · AI Agent / 跨端应用</p>
+    <h1>把 AI Agent<br>做成真正可落地的产品。</h1>
+    <p class="hero-sub">
+      8 年字节跳动 / 爱奇艺音视频内核底蕴。专注 <strong>AI Agent 架构</strong>、<strong>Prompt 工程</strong>与<strong>跨端应用落地</strong>。
+    </p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" type="button" data-open-wechat data-umami-event="cta-wechat-open">微信联系</button>
+      <button class="btn btn-ghost" type="button" data-copy-wechat data-umami-event="cta-wechat-copy">复制微信号</button>
+      <button class="email-reveal" type="button" data-reveal-email aria-expanded="false" data-umami-event="cta-email-reveal">展开邮箱</button>
+    </div>
+    <p class="hero-note">微信：<span class="mono">sisi_ai</span> · 点击「微信联系」查看二维码</p>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="section">
+    <div class="section-head reveal">
+      <p class="eyebrow">Selected Work</p>
+      <h2>项目</h2>
+      <p class="section-sub">从 0 到 1 的 AI 实践，以及支撑它们的底层工程能力。</p>
+    </div>
+
+    <div class="projects-grid">
+      <!-- Muse -->
+      <article class="project-card reveal">
+        <a class="card-hit" href="#project-muse" data-project="muse" aria-haspopup="dialog">
+          <div class="cover">
+            <svg viewBox="0 0 640 400" role="img" aria-label="Muse 写文助手：深色写作界面与 Agent 流程" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="museGlow" cx="72%" cy="18%" r="78%">
+                  <stop offset="0" stop-color="#7C5CFF" stop-opacity=".52"/>
+                  <stop offset=".6" stop-color="#7C5CFF" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="musePanel" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#232329"/>
+                  <stop offset="1" stop-color="#17171A"/>
+                </linearGradient>
+              </defs>
+              <rect width="640" height="400" fill="#17171A"/>
+              <rect width="640" height="400" fill="url(#museGlow)"/>
+              <rect x="92" y="66" width="456" height="268" rx="22" fill="url(#musePanel)" stroke="rgba(255,255,255,.10)"/>
+              <circle cx="122" cy="96" r="5" fill="rgba(255,255,255,.26)"/>
+              <circle cx="140" cy="96" r="5" fill="rgba(255,255,255,.16)"/>
+              <circle cx="158" cy="96" r="5" fill="rgba(255,255,255,.12)"/>
+              <text x="122" y="156" fill="#FFFFFF" font-size="30" font-weight="650" letter-spacing="-.02em">Muse</text>
+              <text x="122" y="182" fill="rgba(255,255,255,.42)" font-size="12.5" letter-spacing=".06em">LONG-FORM WRITING AGENT</text>
+              <rect x="122" y="214" width="356" height="9" rx="4.5" fill="rgba(255,255,255,.16)"/>
+              <rect x="122" y="238" width="300" height="9" rx="4.5" fill="rgba(255,255,255,.22)"/>
+              <rect x="122" y="262" width="330" height="9" rx="4.5" fill="rgba(255,255,255,.12)"/>
+              <rect x="122" y="286" width="216" height="9" rx="4.5" fill="rgba(255,255,255,.18)"/>
+              <rect x="322" y="296" width="3" height="22" rx="1.5" fill="#8B7CFF"/>
+              <rect x="396" y="128" width="116" height="28" rx="14" fill="rgba(124,92,255,.16)" stroke="rgba(139,124,255,.34)"/>
+              <text x="454" y="147" text-anchor="middle" fill="#B9ADFF" font-size="11" letter-spacing=".06em">AGENT LOOP</text>
+              <circle cx="500" cy="286" r="26" fill="rgba(124,92,255,.14)" stroke="rgba(139,124,255,.34)"/>
+              <path d="M492 286 L499 293 L510 279" fill="none" stroke="#C3B8FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><span class="chip chip-ai">AI Agent</span><span class="year">2025</span></div>
+            <h3>Muse 写文助手</h3>
+            <p>多阶段 Prompt 编排的长文写作 Agent：从目标拆解、素材检索到分段写作与一致性校验。</p>
+            <div class="meta"><span>角色 · Owner</span><span>TypeScript</span><span>LLM</span><span>RAG</span></div>
+            <span class="card-link">查看架构与挑战 →</span>
+          </div>
+        </a>
+      </article>
+
+      <!-- Motion game -->
+      <article class="project-card reveal">
+        <a class="card-hit" href="#project-motion" data-project="motion" aria-haspopup="dialog">
+          <div class="cover">
+            <svg viewBox="0 0 640 400" role="img" aria-label="体感小游戏：摄像头姿态识别与游戏循环" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="motionBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#EDF4FF"/>
+                  <stop offset="1" stop-color="#FBFDFF"/>
+                </linearGradient>
+                <pattern id="dotGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="1.1" fill="#0071E3" opacity=".12"/>
+                </pattern>
+              </defs>
+              <rect width="640" height="400" fill="url(#motionBg)"/>
+              <rect width="640" height="400" fill="url(#dotGrid)"/>
+              <rect x="188" y="52" width="264" height="292" rx="30" fill="none" stroke="#0071E3" stroke-opacity=".26" stroke-dasharray="5 7"/>
+              <g stroke="#0071E3" stroke-width="7" stroke-linecap="round" fill="none">
+                <line x1="320" y1="136" x2="320" y2="240"/>
+                <line x1="320" y1="164" x2="250" y2="214"/>
+                <line x1="320" y1="164" x2="394" y2="208"/>
+                <line x1="320" y1="240" x2="278" y2="320"/>
+                <line x1="320" y1="240" x2="372" y2="318"/>
+              </g>
+              <circle cx="320" cy="106" r="30" fill="none" stroke="#0071E3" stroke-width="7"/>
+              <g fill="#0071E3">
+                <circle cx="320" cy="136" r="7"/><circle cx="320" cy="240" r="7"/>
+                <circle cx="250" cy="214" r="7"/><circle cx="394" cy="208" r="7"/>
+                <circle cx="278" cy="320" r="7"/><circle cx="372" cy="318" r="7"/>
+              </g>
+              <circle cx="320" cy="164" r="12" fill="#0071E3" opacity=".16"/>
+              <text x="320" y="378" text-anchor="middle" fill="#6E6E73" font-size="12" letter-spacing=".10em">CAMERA → POSE → GESTURE → GAME LOOP</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><span class="chip chip-ai">计算机视觉</span><span class="year">2025</span></div>
+            <h3>体感小游戏</h3>
+            <p>用摄像头做体感交互：姿态识别 → 手势映射 → 游戏逻辑，全部在浏览器端完成。</p>
+            <div class="meta"><span>角色 · 独立开发</span><span>MediaPipe</span><span>Canvas</span><span>TypeScript</span></div>
+            <span class="card-link">查看架构与挑战 →</span>
+          </div>
+        </a>
+      </article>
+
+      <!-- Media kernel -->
+      <article class="project-card wide reveal">
+        <a class="card-hit" href="#project-media" data-project="media" aria-haspopup="dialog">
+          <div class="cover">
+            <svg viewBox="0 0 560 340" role="img" aria-label="音视频内核：波形、弱网与首帧指标" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="mediaBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#0B1220"/>
+                  <stop offset="1" stop-color="#16233F"/>
+                </linearGradient>
+                <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#3AA0FF"/>
+                  <stop offset=".55" stop-color="#7C5CFF"/>
+                  <stop offset="1" stop-color="#3AA0FF"/>
+                </linearGradient>
+              </defs>
+              <rect width="560" height="340" fill="url(#mediaBg)"/>
+              <circle cx="472" cy="38" r="132" fill="#3AA0FF" opacity=".08"/>
+              <text x="40" y="56" fill="rgba(255,255,255,.55)" font-size="11.5" letter-spacing=".16em">A/V KERNEL</text>
+              <text x="40" y="98" fill="#FFFFFF" font-size="23" font-weight="650" letter-spacing="-.02em">低延迟 · 抗抖动 · 多端一致</text>
+              <path d="M40 200 L60 200 L72 176 L84 222 L96 150 L108 246 L120 186 L132 208 L144 200 L164 200 L176 168 L188 232 L200 182 L212 214 L224 200 L244 200 L256 146 L268 252 L280 190 L292 206 L304 200 L324 200 L336 172 L348 228 L360 184 L372 212 L384 200 L404 200 L416 154 L428 244 L440 186 L452 210 L464 200 L484 200 L496 174 L508 226 L520 194"
+                fill="none" stroke="url(#wave)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="280" y1="132" x2="280" y2="262" stroke="rgba(255,255,255,.26)" stroke-width="1" stroke-dasharray="3 5"/>
+              <circle cx="280" cy="132" r="3.5" fill="#FFFFFF"/>
+              <g font-size="10.5" fill="rgba(255,255,255,.55)" letter-spacing=".05em">
+                <text x="40" y="308">FIRST FRAME &lt; 200ms</text>
+                <text x="212" y="308">JITTER BUFFER</text>
+                <text x="340" y="308">ABR</text>
+                <text x="404" y="308">MULTI-PLATFORM</text>
+              </g>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><span class="chip chip-media">音视频底层</span><span class="year">2018 — 2023</span></div>
+            <h3>大规模直播音视频内核</h3>
+            <p>面向高并发直播场景的底层工程：首帧、弱网抗抖动与多端渲染一致性。</p>
+            <div class="meta"><span>角色 · 核心研发</span><span>WebRTC</span><span>C++</span><span>ABR</span></div>
+            <span class="card-link">查看架构与挑战 →</span>
+          </div>
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <section id="contents" class="section">
+    <div class="section-head reveal">
+      <p class="eyebrow">Content</p>
+      <h2>内容</h2>
+      <p class="section-sub">AI 实践、工程方法与踩坑记录。视频在 B 站，长文在公众号。</p>
+    </div>
+
+    <div class="content-grid">
+      <a class="content-card reveal" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+        <div class="thumb thumb-1" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 2l2 2M16 2l-2 2M10 9l5 3-5 3z"/></svg>
+        </div>
+        <div class="content-body">
+          <div class="content-top"><span class="badge badge-bili">B 站</span><time datetime="2025-03-12">2025-03-12</time></div>
+          <h3>教小白如何用 AI 做 PPT</h3>
+        </div>
+      </a>
+
+      <a class="content-card reveal" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+        <div class="thumb thumb-2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 2l2 2M16 2l-2 2M10 9l5 3-5 3z"/></svg>
+        </div>
+        <div class="content-body">
+          <div class="content-top"><span class="badge badge-bili">B 站</span><time datetime="2025-06-08">2025-06-08</time></div>
+          <h3>从零搭一个 Agent：工具调用与上下文管理</h3>
+        </div>
+      </a>
+
+      <a class="content-card reveal" href="https://mp.weixin.qq.com/" target="_blank" rel="noopener">
+        <div class="thumb thumb-3" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+        </div>
+        <div class="content-body">
+          <div class="content-top"><span class="badge badge-wechat">公众号</span><time datetime="2025-04-21">2025-04-21</time></div>
+          <h3>Prompt 工程不是玄学：五个可复用的模式</h3>
+        </div>
+      </a>
+
+      <a class="content-card reveal" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+        <div class="thumb thumb-4" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 2l2 2M16 2l-2 2M10 9l5 3-5 3z"/></svg>
+        </div>
+        <div class="content-body">
+          <div class="content-top"><span class="badge badge-bili">B 站</span><time datetime="2024-11-02">2024-11-02</time></div>
+          <h3>WebRTC 弱网优化实战</h3>
+        </div>
+      </a>
+
+      <a class="content-card reveal" href="https://mp.weixin.qq.com/" target="_blank" rel="noopener">
+        <div class="thumb thumb-5" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+        </div>
+        <div class="content-body">
+          <div class="content-top"><span class="badge badge-wechat">公众号</span><time datetime="2025-07-15">2025-07-15</time></div>
+          <h3>让大模型稳定写长文的 7 个技巧</h3>
+        </div>
+      </a>
+
+      <a class="content-card reveal" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+        <div class="thumb thumb-6" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 2l2 2M16 2l-2 2M10 9l5 3-5 3z"/></svg>
+        </div>
+        <div class="content-body">
+          <div class="content-top"><span class="badge badge-bili">B 站</span><time datetime="2025-09-03">2025-09-03</time></div>
+          <h3>体感游戏开发：从摄像头到姿态识别</h3>
+        </div>
+      </a>
+
+      <a class="content-card reveal" href="https://mp.weixin.qq.com/" target="_blank" rel="noopener">
+        <div class="thumb thumb-7" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+        </div>
+        <div class="content-body">
+          <div class="content-top"><span class="badge badge-wechat">公众号</span><time datetime="2024-08-19">2024-08-19</time></div>
+          <h3>跨端应用的第一性原理</h3>
+        </div>
+      </a>
+
+      <a class="content-card reveal" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+        <div class="thumb thumb-8" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 2l2 2M16 2l-2 2M10 9l5 3-5 3z"/></svg>
+        </div>
+        <div class="content-body">
+          <div class="content-top"><span class="badge badge-bili">B 站</span><time datetime="2025-10-11">2025-10-11</time></div>
+          <h3>AI 写作助手的产品化踩坑</h3>
+        </div>
+      </a>
+    </div>
+
+    <a class="more-link" href="https://space.bilibili.com/" target="_blank" rel="noopener">去 B 站看全部 →</a>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section contact">
+    <div class="contact-card reveal">
+      <p class="eyebrow">Contact</p>
+      <h2>聊聊 AI Agent 与产品落地</h2>
+      <p class="contact-sub">如果你在做 AI 产品、Agent 架构或跨端应用，欢迎直接找我。</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" type="button" data-open-wechat data-umami-event="cta-wechat-open">加微信聊聊</button>
+        <button class="btn btn-ghost" type="button" data-reveal-email aria-expanded="false" data-umami-event="cta-email-reveal">展开邮箱</button>
+      </div>
+      <div class="socials">
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://space.bilibili.com/" target="_blank" rel="noopener">B 站</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://mp.weixin.qq.com/" target="_blank" rel="noopener">公众号</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>© 2026 sisilab</span>
+  <span>视觉原型 · 项目与内容为占位数据</span>
+</footer>
+
+<!-- ================= PROJECT DIALOG ================= -->
+<dialog id="project-dialog" class="modal" aria-labelledby="project-dialog-title">
+  <div class="modal-inner">
+    <div class="modal-bar">
+      <button class="modal-close" type="button" data-close aria-label="关闭项目详情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="modal-content"></div>
+  </div>
+</dialog>
+
+<!-- ================= WECHAT DIALOG ================= -->
+<dialog id="wechat-dialog" class="modal modal-sm" aria-labelledby="wechat-title">
+  <div class="modal-inner">
+    <div class="modal-bar">
+      <button class="modal-close" type="button" data-close aria-label="关闭微信联系">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <h2 id="wechat-title">微信联系</h2>
+    <p class="muted">扫码，或直接复制微信号</p>
+    <div class="qr" role="img" aria-label="微信二维码占位图">
+      <svg viewBox="0 0 200 200">
+        <g fill="none" stroke="#1D1D1F" stroke-width="9">
+          <rect x="16" y="16" width="50" height="50" rx="9"/>
+          <rect x="134" y="16" width="50" height="50" rx="9"/>
+          <rect x="16" y="134" width="50" height="50" rx="9"/>
+        </g>
+        <g fill="#1D1D1F">
+          <rect x="33" y="33" width="16" height="16" rx="3"/>
+          <rect x="151" y="33" width="16" height="16" rx="3"/>
+          <rect x="33" y="151" width="16" height="16" rx="3"/>
+          <rect x="84" y="20" width="8" height="8" rx="1.5"/>
+          <rect x="100" y="34" width="8" height="8" rx="1.5"/>
+          <rect x="88" y="52" width="8" height="8" rx="1.5"/>
+          <rect x="116" y="48" width="8" height="8" rx="1.5"/>
+          <rect x="18" y="84" width="8" height="8" rx="1.5"/>
+          <rect x="36" y="96" width="8" height="8" rx="1.5"/>
+          <rect x="54" y="84" width="8" height="8" rx="1.5"/>
+          <rect x="18" y="112" width="8" height="8" rx="1.5"/>
+          <rect x="56" y="112" width="8" height="8" rx="1.5"/>
+          <rect x="136" y="84" width="8" height="8" rx="1.5"/>
+          <rect x="152" y="98" width="8" height="8" rx="1.5"/>
+          <rect x="172" y="84" width="8" height="8" rx="1.5"/>
+          <rect x="140" y="116" width="8" height="8" rx="1.5"/>
+          <rect x="172" y="118" width="8" height="8" rx="1.5"/>
+          <rect x="84" y="136" width="8" height="8" rx="1.5"/>
+          <rect x="102" y="150" width="8" height="8" rx="1.5"/>
+          <rect x="86" y="168" width="8" height="8" rx="1.5"/>
+          <rect x="116" y="168" width="8" height="8" rx="1.5"/>
+          <rect x="136" y="152" width="8" height="8" rx="1.5"/>
+          <rect x="156" y="168" width="8" height="8" rx="1.5"/>
+          <rect x="174" y="152" width="8" height="8" rx="1.5"/>
+          <rect x="70" y="70" width="8" height="8" rx="1.5"/>
+          <rect x="122" y="70" width="8" height="8" rx="1.5"/>
+          <rect x="70" y="122" width="8" height="8" rx="1.5"/>
+          <rect x="122" y="122" width="8" height="8" rx="1.5"/>
+        </g>
+        <circle cx="100" cy="100" r="27" fill="#F5F5F7"/>
+        <text x="100" y="109" text-anchor="middle" font-size="25" font-weight="700" fill="#1D1D1F" font-family="-apple-system,BlinkMacSystemFont,sans-serif">S</text>
+      </svg>
+    </div>
+    <p class="wechat-id mono">sisi_ai</p>
+    <p class="qr-caption">原型占位二维码 · 上线前替换</p>
+    <button class="btn btn-primary" type="button" data-copy-wechat data-umami-event="cta-wechat-copy">复制微信号</button>
+  </div>
+</dialog>
+
+<!-- ================= LIGHTBOX ================= -->
+<dialog id="zoom-dialog" class="lightbox" aria-label="架构图放大">
+  <div class="lightbox-stage">
+    <button class="modal-close" type="button" data-close aria-label="关闭架构图">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div id="zoom-target"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= PROJECT TEMPLATES ================= -->
+<template id="tpl-muse">
+  <header class="modal-head">
+    <p class="eyebrow">AI Agent · 2025</p>
+    <h2 id="project-dialog-title">Muse 写文助手</h2>
+    <p class="modal-overview">一个面向长文创作的 AI Agent：从目标拆解、素材检索到分段写作与一致性校验，用多阶段 Prompt 编排把"一次性生成"变成可控的工程流程。</p>
+    <ul class="modal-meta">
+      <li>角色 · Owner</li><li>TypeScript</li><li>LLM</li><li>RAG</li><li>长文生成</li>
+    </ul>
+  </header>
+
+  <section class="modal-section">
+    <h3>架构图</h3>
+    <button class="diagram-btn" type="button" data-zoom aria-label="放大 Muse 架构图">
+      <svg class="diagram" viewBox="0 0 940 380" role="img" aria-label="Muse 架构图：用户目标进入 Orchestrator，分发给 Planner、Context Manager 与记忆库，Writer 与 Critic 构成修订循环，最终输出">
+        <defs>
+          <marker id="arrow-muse" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#A1A1A6"/>
+          </marker>
+        </defs>
+        <rect width="940" height="380" rx="14" fill="#FAFAFC"/>
+        <rect class="d-group" x="612" y="26" width="176" height="200" rx="18"/>
+        <text class="d-note" x="700" y="17">AGENT LOOP</text>
+
+        <g>
+          <rect class="d-node" x="20" y="150" width="130" height="64" rx="12"/>
+          <text class="d-label" x="85" y="178">用户目标</text>
+          <text class="d-sub" x="85" y="196">素材 / 约束</text>
+        </g>
+        <g>
+          <rect class="d-node d-accent" x="190" y="150" width="160" height="64" rx="12"/>
+          <text class="d-label d-inv" x="270" y="178">Orchestrator</text>
+          <text class="d-sub d-inv-sub" x="270" y="196">多阶段编排</text>
+        </g>
+        <g>
+          <rect class="d-node" x="410" y="45" width="150" height="58" rx="12"/>
+          <text class="d-label" x="485" y="71">Planner</text>
+          <text class="d-sub" x="485" y="88">大纲 / 任务拆解</text>
+        </g>
+        <g>
+          <rect class="d-node" x="390" y="150" width="190" height="64" rx="12"/>
+          <text class="d-label" x="485" y="178">Context Manager</text>
+          <text class="d-sub" x="485" y="196">压缩 / 注入</text>
+        </g>
+        <g>
+          <rect class="d-node" x="400" y="265" width="170" height="58" rx="12"/>
+          <text class="d-label" x="485" y="291">Memory Store</text>
+          <text class="d-sub" x="485" y="308">摘要 / 实体 / 片段</text>
+        </g>
+        <g>
+          <rect class="d-node" x="630" y="45" width="140" height="58" rx="12"/>
+          <text class="d-label" x="700" y="71">Writer</text>
+          <text class="d-sub" x="700" y="88">分段生成</text>
+        </g>
+        <g>
+          <rect class="d-node" x="630" y="150" width="140" height="58" rx="12"/>
+          <text class="d-label" x="700" y="176">Critic</text>
+          <text class="d-sub" x="700" y="193">一致性校验</text>
+        </g>
+        <g>
+          <rect class="d-node" x="820" y="150" width="100" height="64" rx="12"/>
+          <text class="d-label" x="870" y="178">输出</text>
+          <text class="d-sub" x="870" y="196">长文</text>
+        </g>
+
+        <path class="d-edge" d="M150 182 H186" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge" d="M350 176 L406 80" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge" d="M350 182 H386" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge" d="M350 190 L396 288" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge" d="M560 74 H626" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge" d="M580 170 L626 92" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge" d="M485 214 V261" marker-start="url(#arrow-muse)" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge" d="M700 103 V146" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge-dash" d="M630 179 C596 179 596 74 630 74" marker-end="url(#arrow-muse)"/>
+        <path class="d-edge" d="M770 179 H816" marker-end="url(#arrow-muse)"/>
+      </svg>
+      <span class="zoom-hint">点击放大</span>
+    </button>
+  </section>
+
+  <section class="modal-section">
+    <h3>核心技术挑战</h3>
+    <div class="challenges">
+      <article class="challenge">
+        <h4>上下文窗口与长文一致性</h4>
+        <p>分层记忆（摘要 + 关键实体 + 最近片段），每段落笔前注入压缩后的上下文，避免长文后半段人物、论点漂移。</p>
+      </article>
+      <article class="challenge">
+        <h4>Prompt 编排的可观测性</h4>
+        <p>把每个阶段抽象成可独立测试的节点，记录输入/输出与 token 成本，让"调 Prompt"变成可回归的工程问题。</p>
+      </article>
+      <article class="challenge">
+        <h4>生成延迟与成本</h4>
+        <p>并行化素材检索与大纲生成；低价值段落走小模型，关键段落才调用大模型。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="modal-section">
+    <h3>关联内容与演示</h3>
+    <div class="related">
+      <a class="related-item" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+        <span class="badge badge-bili">B 站</span>
+        <span class="related-title">从零搭一个 Agent：工具调用与上下文管理</span>
+        <span class="related-date">2025-06</span>
+      </a>
+      <a class="related-item" href="https://mp.weixin.qq.com/" target="_blank" rel="noopener">
+        <span class="badge badge-wechat">公众号</span>
+        <span class="related-title">让大模型稳定写长文的 7 个技巧</span>
+        <span class="related-date">2025-07</span>
+      </a>
+    </div>
+    <div class="modal-links">
+      <a class="btn btn-primary" href="https://example.com" target="_blank" rel="noopener">在线 Demo</a>
+      <a class="btn btn-ghost" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-motion">
+  <header class="modal-head">
+    <p class="eyebrow">计算机视觉 · 2025</p>
+    <h2 id="project-dialog-title">体感小游戏</h2>
+    <p class="modal-overview">用摄像头做体感交互的小游戏：姿态识别 → 手势映射 → 游戏逻辑，全部在浏览器端完成，不需要额外硬件。</p>
+    <ul class="modal-meta">
+      <li>角色 · 独立开发</li><li>MediaPipe</li><li>Canvas</li><li>TypeScript</li><li>实时交互</li>
+    </ul>
+  </header>
+
+  <section class="modal-section">
+    <h3>架构图</h3>
+    <button class="diagram-btn" type="button" data-zoom aria-label="放大体感小游戏架构图">
+      <svg class="diagram" viewBox="0 0 880 300" role="img" aria-label="体感小游戏架构图：摄像头进入姿态估计，再经手势映射进入游戏循环与渲染，校准模块与计分模块分别辅助">
+        <defs>
+          <marker id="arrow-motion" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#A1A1A6"/>
+          </marker>
+        </defs>
+        <rect width="880" height="300" rx="14" fill="#FAFAFC"/>
+        <g>
+          <rect class="d-node" x="20" y="120" width="120" height="64" rx="12"/>
+          <text class="d-label" x="80" y="148">Camera</text>
+          <text class="d-sub" x="80" y="166">浏览器采集</text>
+        </g>
+        <g>
+          <rect class="d-node d-accent" x="180" y="120" width="150" height="64" rx="12"/>
+          <text class="d-label d-inv" x="255" y="148">Pose Estimator</text>
+          <text class="d-sub d-inv-sub" x="255" y="166">MediaPipe</text>
+        </g>
+        <g>
+          <rect class="d-node" x="370" y="120" width="140" height="64" rx="12"/>
+          <text class="d-label" x="440" y="148">Gesture Mapper</text>
+          <text class="d-sub" x="440" y="166">动作阈值</text>
+        </g>
+        <g>
+          <rect class="d-node" x="550" y="120" width="130" height="64" rx="12"/>
+          <text class="d-label" x="615" y="148">Game Loop</text>
+          <text class="d-sub" x="615" y="166">状态机</text>
+        </g>
+        <g>
+          <rect class="d-node" x="720" y="120" width="140" height="64" rx="12"/>
+          <text class="d-label" x="790" y="148">Canvas Renderer</text>
+          <text class="d-sub" x="790" y="166">60fps 目标</text>
+        </g>
+        <g>
+          <rect class="d-node" x="180" y="20" width="150" height="56" rx="12"/>
+          <text class="d-label" x="255" y="45">Calibration</text>
+          <text class="d-sub" x="255" y="62">光照 / 距离</text>
+        </g>
+        <g>
+          <rect class="d-node" x="550" y="216" width="130" height="56" rx="12"/>
+          <text class="d-label" x="615" y="241">Scoring</text>
+          <text class="d-sub" x="615" y="258">命中 / 连击</text>
+        </g>
+
+        <path class="d-edge" d="M140 152 H176" marker-end="url(#arrow-motion)"/>
+        <path class="d-edge" d="M330 152 H366" marker-end="url(#arrow-motion)"/>
+        <path class="d-edge" d="M510 152 H546" marker-end="url(#arrow-motion)"/>
+        <path class="d-edge" d="M680 152 H716" marker-end="url(#arrow-motion)"/>
+        <path class="d-edge-dash" d="M255 116 V80" marker-start="url(#arrow-motion)" marker-end="url(#arrow-motion)"/>
+        <path class="d-edge-dash" d="M615 188 V212" marker-start="url(#arrow-motion)" marker-end="url(#arrow-motion)"/>
+      </svg>
+      <span class="zoom-hint">点击放大</span>
+    </button>
+  </section>
+
+  <section class="modal-section">
+    <h3>核心技术挑战</h3>
+    <div class="challenges">
+      <article class="challenge">
+        <h4>低端设备帧率</h4>
+        <p>降采样与关键点裁剪，姿态推理与渲染解耦，保证 30fps 底线。</p>
+      </article>
+      <article class="challenge">
+        <h4>姿态抖动</h4>
+        <p>关键点滑窗平滑 + 动作阈值迟滞，避免边界抖动导致误触发。</p>
+      </article>
+      <article class="challenge">
+        <h4>延迟与手感</h4>
+        <p>输入到画面控制在 100ms 内；手势映射加入预测补偿，让操作跟手。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="modal-section">
+    <h3>关联内容与演示</h3>
+    <div class="related">
+      <a class="related-item" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+        <span class="badge badge-bili">B 站</span>
+        <span class="related-title">体感游戏开发：从摄像头到姿态识别</span>
+        <span class="related-date">2025-09</span>
+      </a>
+    </div>
+    <div class="modal-links">
+      <a class="btn btn-primary" href="https://example.com" target="_blank" rel="noopener">在线试玩</a>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-media">
+  <header class="modal-head">
+    <p class="eyebrow">音视频底层 · 2018 — 2023</p>
+    <h2 id="project-dialog-title">大规模直播音视频内核</h2>
+    <p class="modal-overview">面向高并发直播场景的底层工程：聚焦首帧、弱网抗抖动与多端渲染一致性。<em>（示例项目，上线前替换为真实项目）</em></p>
+    <ul class="modal-meta">
+      <li>角色 · 核心研发</li><li>WebRTC</li><li>C++</li><li>ABR</li><li>弱网优化</li>
+    </ul>
+  </header>
+
+  <section class="modal-section">
+    <h3>架构图</h3>
+    <button class="diagram-btn" type="button" data-zoom aria-label="放大音视频内核架构图">
+      <svg class="diagram" viewBox="0 0 880 300" role="img" aria-label="音视频内核架构图：推流进入边缘接入，经抖动缓冲、解码到渲染；网络探测驱动 ABR 控制器调整接入与缓冲">
+        <defs>
+          <marker id="arrow-media" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#A1A1A6"/>
+          </marker>
+        </defs>
+        <rect width="880" height="300" rx="14" fill="#FAFAFC"/>
+        <g>
+          <rect class="d-node" x="20" y="120" width="130" height="64" rx="12"/>
+          <text class="d-label" x="85" y="148">Publisher</text>
+          <text class="d-sub" x="85" y="166">推流端</text>
+        </g>
+        <g>
+          <rect class="d-node d-accent" x="190" y="120" width="150" height="64" rx="12"/>
+          <text class="d-label d-inv" x="265" y="148">Edge Ingest</text>
+          <text class="d-sub d-inv-sub" x="265" y="166">边缘接入</text>
+        </g>
+        <g>
+          <rect class="d-node" x="380" y="120" width="150" height="64" rx="12"/>
+          <text class="d-label" x="455" y="148">Jitter Buffer</text>
+          <text class="d-sub" x="455" y="166">自适应缓冲</text>
+        </g>
+        <g>
+          <rect class="d-node" x="570" y="120" width="130" height="64" rx="12"/>
+          <text class="d-label" x="635" y="148">Decoder</text>
+          <text class="d-sub" x="635" y="166">硬解优先</text>
+        </g>
+        <g>
+          <rect class="d-node" x="740" y="120" width="120" height="64" rx="12"/>
+          <text class="d-label" x="800" y="148">Renderer</text>
+          <text class="d-sub" x="800" y="166">多端一致</text>
+        </g>
+        <g>
+          <rect class="d-node" x="190" y="20" width="150" height="56" rx="12"/>
+          <text class="d-label" x="265" y="45">Network Probe</text>
+          <text class="d-sub" x="265" y="62">RTT / 丢包</text>
+        </g>
+        <g>
+          <rect class="d-node" x="380" y="20" width="150" height="56" rx="12"/>
+          <text class="d-label" x="455" y="45">ABR Controller</text>
+          <text class="d-sub" x="455" y="62">码率决策</text>
+        </g>
+
+        <path class="d-edge" d="M150 152 H186" marker-end="url(#arrow-media)"/>
+        <path class="d-edge" d="M340 152 H376" marker-end="url(#arrow-media)"/>
+        <path class="d-edge" d="M530 152 H566" marker-end="url(#arrow-media)"/>
+        <path class="d-edge" d="M700 152 H736" marker-end="url(#arrow-media)"/>
+        <path class="d-edge" d="M340 48 H376" marker-end="url(#arrow-media)"/>
+        <path class="d-edge" d="M410 76 L300 116" marker-end="url(#arrow-media)"/>
+        <path class="d-edge-dash" d="M455 76 V116" marker-end="url(#arrow-media)"/>
+        <text class="d-note" x="440" y="282">首帧 &lt; 200ms · 弱网抗抖动 · 多端一致</text>
+      </svg>
+      <span class="zoom-hint">点击放大</span>
+    </button>
+  </section>
+
+  <section class="modal-section">
+    <h3>核心技术挑战</h3>
+    <div class="challenges">
+      <article class="challenge">
+        <h4>弱网抖动</h4>
+        <p>自适应 jitter buffer 与 ABR 码率决策联动，在卡顿与延迟之间取平衡。</p>
+      </article>
+      <article class="challenge">
+        <h4>首帧时间</h4>
+        <p>预连接、关键帧缓存与解码管线预热，把首帧压进 200ms 预算。</p>
+      </article>
+      <article class="challenge">
+        <h4>多端一致性</h4>
+        <p>统一时间轴与渲染抽象层，减少端与端之间的画面漂移。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="modal-section">
+    <h3>关联内容与演示</h3>
+    <div class="related">
+      <a class="related-item" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+        <span class="badge badge-bili">B 站</span>
+        <span class="related-title">WebRTC 弱网优化实战</span>
+        <span class="related-date">2024-11</span>
+      </a>
+    </div>
+  </section>
+</template>
+
+<script>
+(() => {
+  'use strict';
+
+  const WECHAT_ID = 'sisi_ai';
+  const EMAIL_B64 = 'aGVsbG9Ac2lzaWxhYi5tZQ=='; // hello@sisilab.me
+
+  const html = document.documentElement;
+  const projectDialog = document.getElementById('project-dialog');
+  const wechatDialog = document.getElementById('wechat-dialog');
+  const zoomDialog = document.getElementById('zoom-dialog');
+  const modalContent = document.getElementById('modal-content');
+  const zoomTarget = document.getElementById('zoom-target');
+  const toastEl = document.getElementById('toast');
+  const dialogs = [projectDialog, wechatDialog, zoomDialog];
+
+  /* ---------- scroll lock ---------- */
+  function refreshLock() {
+    const open = dialogs.some(d => d.open);
+    document.body.classList.toggle('modal-open', open);
+    html.style.overflow = open ? 'hidden' : '';
+  }
+  dialogs.forEach(d => d.addEventListener('close', refreshLock));
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  }
+
+  /* ---------- clipboard ---------- */
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  document.querySelectorAll('[data-copy-wechat]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const ok = await copyText(WECHAT_ID);
+      toast(ok ? `微信号已复制：${WECHAT_ID}` : `请手动复制微信号：${WECHAT_ID}`);
+    });
+  });
+
+  /* ---------- email reveal (基础反爬：base64 + 点击才渲染) ---------- */
+  document.querySelectorAll('[data-reveal-email]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const parent = btn.parentElement;
+      let line = parent.querySelector('.email-line');
+      if (line) {
+        const willShow = line.hasAttribute('hidden');
+        if (willShow) line.removeAttribute('hidden');
+        else line.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', String(willShow));
+        btn.textContent = willShow ? '收起邮箱' : '展开邮箱';
+        return;
+      }
+      let email = '';
+      try { email = atob(EMAIL_B64); } catch (e) { email = 'hello@sisilab.me'; }
+      line = document.createElement('a');
+      line.className = 'email-line';
+      line.href = 'mailto:' + email;
+      line.textContent = email;
+      line.setAttribute('data-umami-event', 'email-click');
+      btn.insertAdjacentElement('afterend', line);
+      btn.textContent = '收起邮箱';
+      btn.setAttribute('aria-expanded', 'true');
+    });
+  });
+
+  /* ---------- wechat dialog ---------- */
+  document.querySelectorAll('[data-open-wechat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!wechatDialog.open) wechatDialog.showModal();
+      refreshLock();
+      requestAnimationFrame(() => wechatDialog.querySelector('.modal-close')?.focus());
+    });
+  });
+  wechatDialog.addEventListener('click', e => {
+    if (e.target === wechatDialog) wechatDialog.close();
+  });
+
+  /* ---------- project dialog ---------- */
+  function openProject(slug, setHash) {
+    const tpl = document.getElementById('tpl-' + slug);
+    if (!tpl) return;
+    modalContent.replaceChildren(tpl.content.cloneNode(true));
+    if (!projectDialog.open) projectDialog.showModal();
+    refreshLock();
+    requestAnimationFrame(() => projectDialog.querySelector('.modal-close')?.focus());
+    if (setHash !== false) {
+      try { history.replaceState(null, '', '#project-' + slug); }
+      catch (_) { location.hash = 'project-' + slug; }
+    }
+  }
+
+  function closeProject() {
+    if (projectDialog.open) projectDialog.close();
+    if (location.hash.indexOf('#project-') === 0) {
+      try { history.replaceState(null, '', location.pathname + location.search); }
+      catch (_) { location.hash = ''; }
+    }
+  }
+
+  document.querySelectorAll('[data-project]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      openProject(el.getAttribute('data-project'));
+    });
+  });
+
+  projectDialog.addEventListener('click', e => {
+    if (e.target === projectDialog) { closeProject(); return; }
+    const zoomBtn = e.target.closest('[data-zoom]');
+    if (zoomBtn) {
+      const svg = zoomBtn.querySelector('svg');
+      if (svg) openZoom(svg);
+    }
+  });
+
+  projectDialog.addEventListener('close', () => {
+    if (location.hash.indexOf('#project-') === 0) {
+      try { history.replaceState(null, '', location.pathname + location.search); }
+      catch (_) { location.hash = ''; }
+    }
+  });
+
+  /* ---------- close buttons ---------- */
+  document.querySelectorAll('dialog [data-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.closest('dialog');
+      if (d) d.close();
+    });
+  });
+
+  /* ---------- diagram lightbox ---------- */
+  function openZoom(svg) {
+    zoomTarget.replaceChildren(svg.cloneNode(true));
+    if (!zoomDialog.open) zoomDialog.showModal();
+    refreshLock();
+    requestAnimationFrame(() => zoomDialog.querySelector('[data-close]')?.focus());
+  }
+  zoomDialog.addEventListener('click', e => {
+    if (e.target === zoomDialog) zoomDialog.close();
+  });
+  zoomDialog.addEventListener('close', () => {
+    zoomTarget.replaceChildren();
+    refreshLock();
+  });
+
+  /* ---------- hash deep link ---------- */
+  function syncHash() {
+    const m = location.hash.match(/^#project-([a-z0-9-]+)$/);
+    if (m) {
+      if (!projectDialog.open) openProject(m[1], false);
+    } else if (projectDialog.open) {
+      projectDialog.close();
+    }
+  }
+  syncHash();
+  window.addEventListener('hashchange', syncHash);
+
+  /* ---------- nav shadow ---------- */
+  const navWrap = document.querySelector('.nav-wrap');
+  const onScroll = () => navWrap.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------- reveal on scroll ---------- */
+  html.classList.remove('no-js');
+  html.classList.add('js');
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
+})();
+</script>
+</body>
+</html>
