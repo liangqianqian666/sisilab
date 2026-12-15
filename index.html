@@ -81,7 +81,7 @@
   /* ---------- hero ---------- */
   .hero{
     position:relative;isolation:isolate;max-width:var(--max);margin:0 auto;text-align:center;
-    padding:calc(var(--nav-h) + clamp(72px,11vw,128px)) 24px clamp(72px,9vw,104px);
+    padding:calc(var(--nav-h) + clamp(56px,8vw,96px)) 24px clamp(64px,8vw,96px);
     overflow:clip;
   }
   .hero::before{
@@ -89,6 +89,11 @@
     background:
       radial-gradient(52% 54% at 50% 30%, rgba(0,113,227,.10), rgba(0,113,227,0) 72%),
       radial-gradient(34% 40% at 72% 12%, rgba(124,92,255,.08), rgba(124,92,255,0) 70%);
+  }
+  .hero-portrait{
+    width:120px;height:120px;border-radius:50%;object-fit:cover;
+    margin:0 auto 24px;border:3px solid #fff;
+    box-shadow:0 12px 34px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.05);
   }
   .hero h1{
     margin:0 auto;max-width:18em;font-size:clamp(2.55rem,6.6vw,5.1rem);
@@ -369,6 +374,7 @@
     .nav-links{gap:16px}
     .nav-links a{font-size:13px}
     .hero{padding-left:20px;padding-right:20px}
+    .hero-portrait{width:100px;height:100px;margin-bottom:20px}
     .hero h1{letter-spacing:-.03em}
     .section{padding-left:20px;padding-right:20px}
     .content-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -410,8 +416,9 @@
 <main id="main">
   <!-- HERO -->
   <section id="top" class="hero">
+    <img class="hero-portrait" src="portrait.jpg" alt="Sisi 的照片" width="120" height="120" fetchpriority="high">
     <p class="eyebrow">Sisi · AI Agent / 跨端应用</p>
-    <h1>把 AI Agent<br>做成真正可落地的产品。</h1>
+    <h1>让 AI 真正落地。</h1>
     <p class="hero-sub">
       8 年字节跳动 / 爱奇艺音视频内核底蕴。专注 <strong>AI Agent 架构</strong>、<strong>Prompt 工程</strong>与<strong>跨端应用落地</strong>。
     </p>

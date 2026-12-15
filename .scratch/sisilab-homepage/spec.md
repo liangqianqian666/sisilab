@@ -61,7 +61,7 @@ Sisi 是一位有 8 年字节跳动 / 爱奇艺音视频内核经验的工程师
 - **ADR-0002** governs deployment: Cloudflare Pages + `sisilab.me`; zero ICP filing; accept mainland latency jitter and weak Baidu indexing.
 - **Stack**: Astro static output + Tailwind CSS, TypeScript strict. System font stack, no webfont.
 - **Sections and order**: Hero → Projects → Content → Contact. Fixed nav: 项目 / 内容 / 联系; the logo returns to top.
-- **Hero**: public name `Sisi`; "8 年字节跳动 / 爱奇艺音视频内核底蕴"; claim "把 AI Agent 做成真正可落地的产品。"; priority AI Agent 架构 > 跨端应用落地 > Prompt 工程; no autoplay media; CTA WeChat contact + copy WeChat ID + hidden email. No PDF, phone, or Chinese name.
+- **Hero**: public name `Sisi`; "8 年字节跳动 / 爱奇艺音视频内核底蕴"; claim "让 AI 真正落地。"; priority AI Agent 架构 > 跨端应用落地 > Prompt 工程; no autoplay media; CTA WeChat contact + copy WeChat ID + hidden email. No PDF, phone, or Chinese name.
 - **Contact**: WeChat QR in a dialog; copy WeChat ID with toast; click-to-reveal email (base64 / click-time rendering is acceptable basic anti-scrape); social links GitHub / B 站 / 公众号. Keep the social links — they are an intentional trust signal.
 - **Projects**: 4–6 total; 2 AI flagships (Muse 写文助手, 体感小游戏) get larger cards; 1 wide audio/video engineering Project; remaining Projects uniform. Card fields: cover, title, one-line summary, year, role, 2–4 tech tags, `featured` flag, order.
 - **Project detail modal**: overview → static SVG architecture diagram (zoomable) → 2–3 "challenge → solution" items → related Content cards → optional Demo / repository links.
