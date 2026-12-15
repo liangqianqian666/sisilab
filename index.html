@@ -324,6 +324,7 @@
     border-radius:20px;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.06);
   }
   .qr svg{width:168px;height:168px}
+  .qr img{width:168px;height:168px;border-radius:8px}
   .wechat-id{font-size:16px;font-weight:650;letter-spacing:.02em;margin:0 0 4px}
   .qr-caption{font-size:11.5px;color:var(--muted);margin:0 0 20px}
   .modal-sm .btn{width:100%}
@@ -415,9 +416,11 @@
       8 年字节跳动 / 爱奇艺音视频内核底蕴。专注 <strong>AI Agent 架构</strong>、<strong>Prompt 工程</strong>与<strong>跨端应用落地</strong>。
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#projects">查看项目</a>
-      <a class="btn btn-ghost" href="https://github.com/liangqianqian666" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn btn-primary" type="button" data-open-wechat data-umami-event="cta-wechat-open">微信联系</button>
+      <button class="btn btn-ghost" type="button" data-copy-wechat data-umami-event="cta-wechat-copy">复制微信号</button>
+      <a class="btn btn-ghost" href="#projects">查看项目</a>
     </div>
+    <p class="hero-note">微信：<span class="mono">gefujun888</span> · 点击「微信联系」查看二维码</p>
   </section>
 
   <!-- PROJECTS -->
@@ -570,7 +573,8 @@
       <h2>聊聊 AI Agent 与产品落地</h2>
       <p class="contact-sub">如果你在做 AI 产品、Agent 架构或跨端应用，欢迎直接找我。</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="https://github.com/liangqianqian666" target="_blank" rel="noopener">GitHub</a>
+        <button class="btn btn-primary" type="button" data-open-wechat data-umami-event="cta-wechat-open">加微信聊聊</button>
+        <button class="btn btn-ghost" type="button" data-copy-wechat data-umami-event="cta-wechat-copy">复制微信号</button>
       </div>
       <div class="socials">
         <a href="https://github.com/liangqianqian666" target="_blank" rel="noopener">GitHub</a>
@@ -607,6 +611,27 @@
     <div id="zoom-target"></div>
   </div>
 </dialog>
+
+<!-- ================= WECHAT DIALOG ================= -->
+<dialog id="wechat-dialog" class="modal modal-sm" aria-labelledby="wechat-title">
+  <div class="modal-inner">
+    <div class="modal-bar">
+      <button class="modal-close" type="button" data-close aria-label="关闭微信联系">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <h2 id="wechat-title">微信联系</h2>
+    <p class="muted">扫码，或直接复制微信号</p>
+    <div class="qr">
+      <img src="wechat-qr.jpg" alt="Sisi 的微信二维码" width="168" height="168" loading="lazy">
+    </div>
+    <p class="wechat-id mono">gefujun888</p>
+    <p class="qr-caption">扫码添加，或点击下方复制微信号</p>
+    <button class="btn btn-primary" type="button" data-copy-wechat data-umami-event="cta-wechat-copy">复制微信号</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ================= PROJECT TEMPLATES ================= -->
 <template id="tpl-tutor">
@@ -858,12 +883,16 @@
 (() => {
   'use strict';
 
+  const WECHAT_ID = 'gefujun888';
+
   const html = document.documentElement;
   const projectDialog = document.getElementById('project-dialog');
+  const wechatDialog = document.getElementById('wechat-dialog');
   const zoomDialog = document.getElementById('zoom-dialog');
   const modalContent = document.getElementById('modal-content');
   const zoomTarget = document.getElementById('zoom-target');
-  const dialogs = [projectDialog, zoomDialog];
+  const toastEl = document.getElementById('toast');
+  const dialogs = [projectDialog, wechatDialog, zoomDialog];
 
   /* ---------- scroll lock ---------- */
   function refreshLock() {
@@ -872,6 +901,55 @@
     html.style.overflow = open ? 'hidden' : '';
   }
   dialogs.forEach(d => d.addEventListener('close', refreshLock));
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  }
+
+  /* ---------- clipboard ---------- */
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  document.querySelectorAll('[data-copy-wechat]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const ok = await copyText(WECHAT_ID);
+      toast(ok ? `微信号已复制：${WECHAT_ID}` : `请手动复制微信号：${WECHAT_ID}`);
+    });
+  });
+
+  /* ---------- wechat dialog ---------- */
+  document.querySelectorAll('[data-open-wechat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!wechatDialog.open) wechatDialog.showModal();
+      refreshLock();
+      requestAnimationFrame(() => wechatDialog.querySelector('.modal-close')?.focus());
+    });
+  });
+  wechatDialog.addEventListener('click', e => {
+    if (e.target === wechatDialog) wechatDialog.close();
+  });
 
   /* ---------- project dialog ---------- */
   function openProject(slug, setHash) {
