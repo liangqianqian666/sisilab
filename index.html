@@ -91,12 +91,12 @@
       radial-gradient(34% 40% at 72% 12%, rgba(124,92,255,.08), rgba(124,92,255,0) 70%);
   }
   .hero-inner{
-    display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,30vw,360px);
-    grid-template-areas:"copy portrait";gap:clamp(32px,5vw,72px);align-items:center;
+    display:grid;grid-template-columns:clamp(260px,28vw,340px) minmax(0,1fr);
+    grid-template-areas:"portrait copy";gap:clamp(32px,5vw,72px);align-items:center;
   }
   .hero-copy{grid-area:copy;text-align:left}
   .hero-portrait{
-    grid-area:portrait;width:100%;height:auto;aspect-ratio:4 / 5;object-fit:cover;
+    grid-area:portrait;width:100%;height:auto;aspect-ratio:2 / 3;object-fit:cover;
     border-radius:28px;
     box-shadow:0 24px 56px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.05);
   }
@@ -442,7 +442,7 @@
         </div>
         <p class="hero-note">微信：<span class="mono">gefujun888</span> · 点击「微信联系」查看二维码</p>
       </div>
-      <img class="hero-portrait" src="portrait.jpg" alt="Sisi 的照片" width="800" height="1000" fetchpriority="high">
+      <img class="hero-portrait" src="portrait.jpg" alt="Sisi 的照片" width="1280" height="1920" fetchpriority="high">
     </div>
   </section>
 
