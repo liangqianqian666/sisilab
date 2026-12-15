@@ -80,8 +80,8 @@
 
   /* ---------- hero ---------- */
   .hero{
-    position:relative;isolation:isolate;max-width:var(--max);margin:0 auto;text-align:center;
-    padding:calc(var(--nav-h) + clamp(56px,8vw,96px)) 24px clamp(64px,8vw,96px);
+    position:relative;isolation:isolate;max-width:var(--max);margin:0 auto;
+    padding:calc(var(--nav-h) + clamp(48px,7vw,84px)) 24px clamp(56px,7vw,88px);
     overflow:clip;
   }
   .hero::before{
@@ -90,17 +90,22 @@
       radial-gradient(52% 54% at 50% 30%, rgba(0,113,227,.10), rgba(0,113,227,0) 72%),
       radial-gradient(34% 40% at 72% 12%, rgba(124,92,255,.08), rgba(124,92,255,0) 70%);
   }
+  .hero-inner{
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,30vw,360px);
+    grid-template-areas:"copy portrait";gap:clamp(32px,5vw,72px);align-items:center;
+  }
+  .hero-copy{grid-area:copy;text-align:left}
   .hero-portrait{
-    width:120px;height:120px;border-radius:50%;object-fit:cover;
-    margin:0 auto 24px;border:3px solid #fff;
-    box-shadow:0 12px 34px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.05);
+    grid-area:portrait;width:100%;height:auto;aspect-ratio:4 / 5;object-fit:cover;
+    border-radius:28px;
+    box-shadow:0 24px 56px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.05);
   }
   .hero h1{
-    margin:0 auto;max-width:18em;font-size:clamp(2.55rem,6.6vw,5.1rem);
+    margin:0;max-width:18em;font-size:clamp(2.55rem,6.6vw,5.1rem);
     line-height:1.03;letter-spacing:-.038em;font-weight:700;
   }
   .hero-sub{
-    max-width:47ch;margin:clamp(20px,3vw,28px) auto 0;color:var(--muted);
+    max-width:47ch;margin:clamp(20px,3vw,28px) 0 0;color:var(--muted);
     font-size:clamp(1.02rem,1.9vw,1.3rem);line-height:1.6;
   }
   .hero-sub strong{color:var(--text);font-weight:600}
@@ -108,6 +113,7 @@
     display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
     gap:12px;margin-top:clamp(28px,4vw,40px);
   }
+  .hero .hero-actions{justify-content:flex-start}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     padding:12px 22px;border-radius:999px;font-size:15px;font-weight:600;
@@ -363,6 +369,12 @@
 
   /* responsive */
   @media (max-width: 860px){
+    .hero-inner{grid-template-columns:minmax(0,1fr);grid-template-areas:"portrait" "copy";gap:28px;justify-items:center}
+    .hero{text-align:center}
+    .hero-copy{text-align:center;width:100%}
+    .hero-portrait{width:min(240px,64vw);border-radius:24px}
+    .hero-sub{margin-left:auto;margin-right:auto}
+    .hero .hero-actions{justify-content:center}
     .projects-grid{grid-template-columns:1fr}
     .project-card.wide{grid-column:auto}
     .project-card.wide .card-hit{display:block}
@@ -374,7 +386,7 @@
     .nav-links{gap:16px}
     .nav-links a{font-size:13px}
     .hero{padding-left:20px;padding-right:20px}
-    .hero-portrait{width:100px;height:100px;margin-bottom:20px}
+    .hero-portrait{width:min(220px,62vw);border-radius:22px}
     .hero h1{letter-spacing:-.03em}
     .section{padding-left:20px;padding-right:20px}
     .content-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -416,18 +428,22 @@
 <main id="main">
   <!-- HERO -->
   <section id="top" class="hero">
-    <img class="hero-portrait" src="portrait.jpg" alt="Sisi 的照片" width="120" height="120" fetchpriority="high">
-    <p class="eyebrow">Sisi · AI Agent / 跨端应用</p>
-    <h1>让 AI 真正落地。</h1>
-    <p class="hero-sub">
-      8 年字节跳动 / 爱奇艺音视频内核底蕴。专注 <strong>AI Agent 架构</strong>、<strong>Prompt 工程</strong>与<strong>跨端应用落地</strong>。
-    </p>
-    <div class="hero-actions">
-      <button class="btn btn-primary" type="button" data-open-wechat data-umami-event="cta-wechat-open">微信联系</button>
-      <button class="btn btn-ghost" type="button" data-copy-wechat data-umami-event="cta-wechat-copy">复制微信号</button>
-      <a class="btn btn-ghost" href="#projects">查看项目</a>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Sisi · AI Agent / 跨端应用</p>
+        <h1>让 AI 落地。</h1>
+        <p class="hero-sub">
+          8 年字节跳动 / 爱奇艺音视频内核底蕴。专注 <strong>AI Agent 架构</strong>、<strong>Prompt 工程</strong>与<strong>跨端应用落地</strong>。
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" data-open-wechat data-umami-event="cta-wechat-open">微信联系</button>
+          <button class="btn btn-ghost" type="button" data-copy-wechat data-umami-event="cta-wechat-copy">复制微信号</button>
+          <a class="btn btn-ghost" href="#projects">查看项目</a>
+        </div>
+        <p class="hero-note">微信：<span class="mono">gefujun888</span> · 点击「微信联系」查看二维码</p>
+      </div>
+      <img class="hero-portrait" src="portrait.jpg" alt="Sisi 的照片" width="800" height="1000" fetchpriority="high">
     </div>
-    <p class="hero-note">微信：<span class="mono">gefujun888</span> · 点击「微信联系」查看二维码</p>
   </section>
 
   <!-- PROJECTS -->
