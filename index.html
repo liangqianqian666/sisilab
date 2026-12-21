@@ -310,6 +310,17 @@
   .related-title{font-size:14px;font-weight:600;line-height:1.4}
   .related-date{font-size:12px;color:var(--muted)}
   .modal-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .shots-desktop{display:grid;gap:14px;margin-top:14px}
+  .shot{margin:0}
+  .shot-btn{
+    display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:16px;
+    overflow:hidden;background:#FAFAFC;cursor:zoom-in;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .shot-btn:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+  .shot-btn img{width:100%;height:auto;display:block}
+  .shot figcaption{margin-top:8px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.4}
 
   /* diagram */
   .diagram{font-family:var(--font)}
@@ -352,6 +363,8 @@
   }
   .lightbox-stage .modal-close{position:absolute;top:12px;right:12px;z-index:2}
   .lightbox-stage #zoom-target svg{width:100%;height:auto;min-width:640px}
+  .lightbox-stage #zoom-target img{width:100%;height:auto;display:block;border-radius:12px}
+  .lightbox-stage #zoom-target img.portrait{max-width:380px;margin:0 auto}
 
   /* toast */
   .toast{
@@ -398,6 +411,7 @@
     .card-body{padding:20px 20px 22px}
     .site-footer{flex-direction:column}
     .lightbox-stage #zoom-target svg{min-width:520px}
+    .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
     .related{grid-template-columns:1fr}
   }
   @media (max-width: 380px){
@@ -526,8 +540,8 @@
           <div class="card-body">
             <div class="card-top"><span class="chip chip-ai">AI Agent</span><span class="year">2026</span></div>
             <h3>CCmamaEnglish · AI 外教</h3>
-            <p>面向 3–6 岁孩子的无屏实时英语外教：语音 Agent 实时对话，按 L1–L5 自适应难度。</p>
-            <div class="meta"><span>角色 · 独立开发</span><span>LiveKit</span><span>实时语音</span><span>LLM</span></div>
+            <p>面向 3–6 岁孩子的无屏实时英语外教：孩子端、家长端与运营后台的完整产品——语音 Agent 实时对话，按 L1–L5 自适应难度。</p>
+            <div class="meta"><span>角色 · 独立开发</span><span>LiveKit</span><span>实时语音</span><span>FastAPI</span><span>LLM</span></div>
             <span class="card-link">查看架构与挑战 →</span>
           </div>
         </a>
@@ -661,102 +675,179 @@
   <header class="modal-head">
     <p class="eyebrow">AI Agent · 实时语音 · 2026</p>
     <h2 id="project-dialog-title">CCmamaEnglish · AI 外教</h2>
-    <p class="modal-overview">面向 3–6 岁孩子的无屏实时英语外教：孩子端是只有开始/暂停的静默屏，后端由 LiveKit 实时语音管线（VAD → ASR → LLM → TTS）驱动，AI 跟着孩子的话题走，用 L1–L5 动态难度、三级支架和信号状态机把对话维持在 i+1。</p>
+    <p class="modal-overview">面向 3–6 岁孩子的无屏实时英语外教，也是一套跑在云上的完整产品：孩子端是只有开始/暂停的静默屏（开源 H5），家长端管理成员档案、兑换码权益、查看与复制对话转写并提交反馈，运营后台生成兑换码、按来源分群、核算用量与成本并处理告警。语音由 LiveKit 管线（VAD → ASR → LLM → TTS）驱动，AI 跟着孩子的话题走，用 L1–L5 动态难度、三级支架和信号状态机把对话维持在 i+1。</p>
     <ul class="modal-meta">
-      <li>角色 · 独立开发</li><li>LiveKit Agents</li><li>Python</li><li>ASR · LLM · TTS</li><li>实时语音</li>
+      <li>角色 · 独立开发</li><li>LiveKit Agents</li><li>FastAPI + SQLite</li><li>ASR · LLM · TTS</li><li>实时语音</li><li>产品闭环</li>
     </ul>
   </header>
 
   <section class="modal-section">
     <h3>架构图</h3>
     <button class="diagram-btn" type="button" data-zoom aria-label="放大 CCmamaEnglish 架构图">
-      <svg class="diagram" viewBox="0 0 940 380" role="img" aria-label="CCmamaEnglish 架构图：孩子端 H5 静默屏通过 WebRTC 接入 LiveKit Agents 网关，语音管线为 VAD、ASR、LLM、TTS；网关依赖 AgentProfile 接口，ChildEnglishProfile 提供信号状态机、L1–L5 约束卡与三级支架；会话结束后生成家长报告">
+      <svg class="diagram" viewBox="0 0 940 452" role="img" aria-label="CCmamaEnglish 架构图：孩子端 H5 静默屏通过 WebRTC 接入 LiveKit Agents 网关，语音管线为 VAD、ASR、LLM、TTS，网关依赖 AgentProfile 接口，ChildEnglishProfile 提供信号状态机、L1–L5 难度与三级支架；家长端 H5 与管理后台通过 HTTPS 接入 ccmama-cloud（FastAPI + SQLite），负责会话准入、用量与成本、兑换码权益与来源分群、告警与反馈；网关用 HMAC 签名上报用量，数据库不存对话原文与录音">
         <defs>
           <marker id="arrow-tutor" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="#A1A1A6"/>
           </marker>
         </defs>
-        <rect width="940" height="380" rx="14" fill="#FAFAFC"/>
+        <rect width="940" height="452" rx="14" fill="#FAFAFC"/>
 
         <g>
-          <rect class="d-node" x="18" y="120" width="136" height="72" rx="12"/>
-          <text class="d-label" x="86" y="148">孩子端 H5</text>
-          <text class="d-sub" x="86" y="166">静默屏 · 音频进出</text>
+          <rect class="d-node" x="18" y="64" width="146" height="62" rx="12"/>
+          <text class="d-label" x="91" y="91">孩子端 H5</text>
+          <text class="d-sub" x="91" y="109">静默屏 · 实时转写</text>
         </g>
         <g>
-          <rect class="d-node" x="18" y="236" width="136" height="72" rx="12"/>
-          <text class="d-label" x="86" y="262">家长报告</text>
-          <text class="d-sub" x="86" y="280">转写 + 指标</text>
-          <text class="d-sub" x="86" y="295">不存原始音频</text>
+          <rect class="d-node" x="18" y="148" width="146" height="76" rx="12"/>
+          <text class="d-label" x="91" y="174">家长端 H5</text>
+          <text class="d-sub" x="91" y="192">账号 · 成员档案</text>
+          <text class="d-sub" x="91" y="208">兑换 · 开聊 · 反馈</text>
+        </g>
+        <g>
+          <rect class="d-node" x="18" y="300" width="146" height="76" rx="12"/>
+          <text class="d-label" x="91" y="326">管理后台</text>
+          <text class="d-sub" x="91" y="344">兑换码 · 来源分群</text>
+          <text class="d-sub" x="91" y="360">用量成本 · 告警 · 反馈</text>
         </g>
 
-        <rect class="d-group" x="184" y="40" width="456" height="280" rx="18"/>
-        <text class="d-note" x="412" y="30">LIVEKIT AGENTS 网关</text>
-        <text class="d-note" x="412" y="66">全流式语音管线 · 目标 TTFT &lt; 800ms</text>
+        <rect class="d-group" x="192" y="36" width="430" height="196" rx="18"/>
+        <text class="d-note" x="407" y="26">LIVEKIT AGENTS 网关</text>
+        <text class="d-note" x="407" y="55">全流式语音管线 · 目标 TTFT &lt; 800ms</text>
+        <g>
+          <rect class="d-node" x="206" y="66" width="86" height="52" rx="12"/>
+          <text class="d-label" x="249" y="89">VAD</text>
+          <text class="d-sub" x="249" y="106">Silero</text>
+        </g>
+        <g>
+          <rect class="d-node" x="302" y="66" width="96" height="52" rx="12"/>
+          <text class="d-label" x="350" y="89">ASR</text>
+          <text class="d-sub" x="350" y="106">Paraformer</text>
+        </g>
+        <g>
+          <rect class="d-node d-accent" x="408" y="66" width="84" height="52" rx="12"/>
+          <text class="d-label d-inv" x="450" y="89">LLM</text>
+          <text class="d-sub d-inv-sub" x="450" y="106">Qwen</text>
+        </g>
+        <g>
+          <rect class="d-node" x="502" y="66" width="104" height="52" rx="12"/>
+          <text class="d-label" x="554" y="89">TTS</text>
+          <text class="d-sub" x="554" y="106">CosyVoice</text>
+        </g>
+        <path class="d-edge" d="M292 92 H298" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M398 92 H404" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M492 92 H498" marker-end="url(#arrow-tutor)"/>
+        <g>
+          <rect class="d-node" x="206" y="128" width="400" height="46" rx="12"/>
+          <text class="d-label" x="406" y="147">会话编排</text>
+          <text class="d-sub" x="406" y="163">保守打断 · 整句去重 · 逐轮 TTFT</text>
+        </g>
+        <text class="d-note" x="406" y="196">WebRTC 建连 · 轮次判定 · Barge-in</text>
+        <text class="d-note" x="406" y="214">长静默温柔收尾 · 会话结束上报用量</text>
 
+        <rect class="d-group" x="650" y="36" width="272" height="196" rx="18"/>
+        <text class="d-note" x="786" y="26">AGENT PROFILE SEAM</text>
         <g>
-          <rect class="d-node" x="200" y="78" width="88" height="56" rx="12"/>
-          <text class="d-label" x="244" y="103">VAD</text>
-          <text class="d-sub" x="244" y="120">Silero</text>
+          <rect class="d-node d-accent" x="664" y="58" width="244" height="48" rx="12"/>
+          <text class="d-label d-inv" x="786" y="78">ChildEnglishProfile</text>
+          <text class="d-sub d-inv-sub" x="786" y="95">事件进 / 指令出</text>
         </g>
         <g>
-          <rect class="d-node" x="310" y="78" width="100" height="56" rx="12"/>
-          <text class="d-label" x="360" y="103">ASR</text>
-          <text class="d-sub" x="360" y="120">Paraformer</text>
+          <rect class="d-node" x="664" y="116" width="244" height="30" rx="10"/>
+          <text class="d-label" x="786" y="136">信号状态机</text>
         </g>
         <g>
-          <rect class="d-node d-accent" x="432" y="78" width="84" height="56" rx="12"/>
-          <text class="d-label d-inv" x="474" y="103">LLM</text>
-          <text class="d-sub d-inv-sub" x="474" y="120">Qwen</text>
+          <rect class="d-node" x="664" y="152" width="244" height="30" rx="10"/>
+          <text class="d-label" x="786" y="172">L1–L5 动态难度</text>
         </g>
         <g>
-          <rect class="d-node" x="538" y="78" width="86" height="56" rx="12"/>
-          <text class="d-label" x="581" y="103">TTS</text>
-          <text class="d-sub" x="581" y="120">CosyVoice</text>
-        </g>
-        <path class="d-edge" d="M288 106 H306" marker-end="url(#arrow-tutor)"/>
-        <path class="d-edge" d="M410 106 H428" marker-end="url(#arrow-tutor)"/>
-        <path class="d-edge" d="M516 106 H534" marker-end="url(#arrow-tutor)"/>
-
-        <g>
-          <rect class="d-node" x="200" y="158" width="424" height="68" rx="12"/>
-          <text class="d-label" x="412" y="180">会话编排</text>
-          <text class="d-sub" x="412" y="198">保守打断 · 整句去重 · 逐轮 TTFT</text>
-          <text class="d-sub" x="412" y="214">长静默自动温柔收尾 → 家长报告</text>
-        </g>
-        <text class="d-note" x="412" y="262">WebRTC 建连 · 轮次判定 · Barge-in</text>
-
-        <rect class="d-group" x="696" y="40" width="228" height="280" rx="18"/>
-        <text class="d-note" x="810" y="30">AGENT PROFILE SEAM</text>
-        <g>
-          <rect class="d-node d-accent" x="712" y="68" width="196" height="58" rx="12"/>
-          <text class="d-label d-inv" x="810" y="93">ChildEnglishProfile</text>
-          <text class="d-sub d-inv-sub" x="810" y="111">事件进 / 指令出</text>
-        </g>
-        <g>
-          <rect class="d-node" x="712" y="140" width="196" height="44" rx="12"/>
-          <text class="d-label" x="810" y="159">信号状态机</text>
-          <text class="d-sub" x="810" y="175">对答如流 / 部分成功 / 卡壳 / 静默</text>
-        </g>
-        <g>
-          <rect class="d-node" x="712" y="190" width="196" height="44" rx="12"/>
-          <text class="d-label" x="810" y="209">L1–L5 动态难度</text>
-          <text class="d-sub" x="810" y="225">词汇池 · 句型 · 语速 · 句长</text>
-        </g>
-        <g>
-          <rect class="d-node" x="712" y="240" width="196" height="46" rx="12"/>
-          <text class="d-label" x="810" y="260">三级支架</text>
-          <text class="d-sub" x="810" y="276">沉浸启发 → 支架 → 重置话题</text>
+          <rect class="d-node" x="664" y="188" width="244" height="30" rx="10"/>
+          <text class="d-label" x="786" y="208">三级支架：启发 → 支架 → 重置</text>
         </g>
 
-        <path class="d-edge" d="M154 156 H180" marker-start="url(#arrow-tutor)" marker-end="url(#arrow-tutor)"/>
-        <path class="d-edge" d="M640 156 H692" marker-start="url(#arrow-tutor)" marker-end="url(#arrow-tutor)"/>
-        <path class="d-edge" d="M184 272 H158" marker-end="url(#arrow-tutor)"/>
+        <rect class="d-group" x="192" y="278" width="730" height="152" rx="18"/>
+        <text class="d-note" x="557" y="268">CCMAMA-CLOUD · 家长端与运营后端 · FASTAPI + SQLITE</text>
+        <g>
+          <rect class="d-node" x="206" y="298" width="165" height="60" rx="12"/>
+          <text class="d-label" x="288" y="320">会话准入</text>
+          <text class="d-sub" x="288" y="337">校验登录 / 权益 / 日额度</text>
+          <text class="d-sub" x="288" y="351">签发 15 分钟加入令牌</text>
+        </g>
+        <g>
+          <rect class="d-node" x="385" y="298" width="165" height="60" rx="12"/>
+          <text class="d-label" x="467" y="320">用量与成本</text>
+          <text class="d-sub" x="467" y="337">HMAC 签名 · 按会话幂等</text>
+          <text class="d-sub" x="467" y="351">token / 成本 / 浪费生成</text>
+        </g>
+        <g>
+          <rect class="d-node" x="564" y="298" width="165" height="60" rx="12"/>
+          <text class="d-label" x="646" y="320">权益与来源分群</text>
+          <text class="d-sub" x="646" y="337">兑换码批次 · 有效期</text>
+          <text class="d-sub" x="646" y="351">试用 / 会员 / 未激活</text>
+        </g>
+        <g>
+          <rect class="d-node" x="743" y="298" width="165" height="60" rx="12"/>
+          <text class="d-label" x="825" y="320">告警与反馈</text>
+          <text class="d-sub" x="825" y="337">日额度 / 并发 / 切换 / 全站阈值</text>
+          <text class="d-sub" x="825" y="351">反馈回复闭环</text>
+        </g>
+        <text class="d-note" x="557" y="384">管理后台：兑换码生成 · 账号来源分群 · 用量与估算成本 · 异常告警 · 反馈回复</text>
+        <text class="d-note" x="557" y="406">隐私底线：只存账号 / 用量元数据与家长主动提交的反馈 · 不存对话原文与录音</text>
 
-        <text class="d-note" x="470" y="358">数据只存转写文本与信号指标 · 不存原始音频</text>
+        <path class="d-edge" d="M164 95 H188" marker-start="url(#arrow-tutor)" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M622 95 H646" marker-start="url(#arrow-tutor)" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M164 186 H180 V300 H188" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M164 338 H188" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M330 274 V236" marker-end="url(#arrow-tutor)"/>
+        <path class="d-edge" d="M480 232 V274" marker-end="url(#arrow-tutor)"/>
+        <text class="d-note" x="250" y="252">签发 token · metadata</text>
+        <text class="d-note" x="566" y="252">用量上报 /internal/usage · HMAC</text>
       </svg>
       <span class="zoom-hint">点击放大</span>
     </button>
+  </section>
+
+  <section class="modal-section">
+    <h3>产品截图</h3>
+    <div class="shots">
+      <figure class="shot">
+        <button class="shot-btn" type="button" data-zoom aria-label="放大家长端账号页截图">
+          <img class="portrait" src="shots/parent-account.png" alt="家长端「我的账号」页：可用至、今日已聊、成员档案卡片与意见反馈入口" width="780" height="1688" loading="lazy">
+        </button>
+        <figcaption>家长端 · 账号与成员档案</figcaption>
+      </figure>
+      <figure class="shot">
+        <button class="shot-btn" type="button" data-zoom aria-label="放大孩子端聊天页截图">
+          <img class="portrait" src="shots/child-chat.png" alt="孩子端静默对话页：吉祥物、开始按钮、难度调节、实时转写与复制按钮" width="780" height="1688" loading="lazy">
+        </button>
+        <figcaption>孩子端 · 静默对话页</figcaption>
+      </figure>
+      <figure class="shot">
+        <button class="shot-btn" type="button" data-zoom aria-label="放大家长端意见反馈页截图">
+          <img class="portrait" src="shots/parent-feedback.png" alt="家长端意见反馈页：分类、关联成员、关联对话记录与对话内容片段" width="780" height="1688" loading="lazy">
+        </button>
+        <figcaption>家长端 · 意见反馈</figcaption>
+      </figure>
+    </div>
+    <div class="shots-desktop">
+      <figure class="shot">
+        <button class="shot-btn" type="button" data-zoom aria-label="放大管理后台用量统计截图">
+          <img src="shots/admin-usage.png" alt="管理后台用量统计页：会话数、对话分钟、token 与估算成本汇总，按来源汇总与近 14 天 token 曲线" width="1280" height="1584" loading="lazy">
+        </button>
+        <figcaption>管理后台 · 用量与成本统计</figcaption>
+      </figure>
+      <figure class="shot">
+        <button class="shot-btn" type="button" data-zoom aria-label="放大管理后台账号列表截图">
+          <img src="shots/admin-accounts.png" alt="管理后台账号列表页：手机号、来源分群（试用码 / 会员码 / 未激活）、成员数、有效期、时长与估算成本" width="1280" height="815" loading="lazy">
+        </button>
+        <figcaption>管理后台 · 账号列表与来源分群</figcaption>
+      </figure>
+      <figure class="shot">
+        <button class="shot-btn" type="button" data-zoom aria-label="放大管理后台反馈页截图">
+          <img src="shots/admin-feedback.png" alt="管理后台反馈页：按分类与来源筛选，表格列出反馈正文、对话片段与回复" width="1280" height="1037" loading="lazy">
+        </button>
+        <figcaption>管理后台 · 反馈处理</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section class="modal-section">
@@ -774,12 +865,23 @@
         <h4>实时语音的打断与延迟</h4>
         <p>全双工 + 保守打断（VAD 加极短 ASR 确认），避免孩子环境里的误触发；逐轮统计 TTFT，长静默自动温柔收尾并生成家长报告。</p>
       </article>
+      <article class="challenge">
+        <h4>从语音 Demo 到云上产品：账号、权益与运营闭环</h4>
+        <p>FastAPI + SQLite 实现家长端与运营后台：注册登录、成员档案（≤3 个、6 个 CosyVoice 音色）、兑换码权益与有效期、开聊准入与日额度、用量 / 成本 / 浪费生成统计、异常告警和反馈回复；Docker Compose 部署在阿里云 ECS，Nginx 反代 + 健康检查。</p>
+      </article>
+      <article class="challenge">
+        <h4>隐私与成本底线</h4>
+        <p>用量上报用 HMAC 签名并按 session 幂等，按 token / 秒 / 字符估算成本；数据库只存账号、用量元数据与家长主动提交的反馈，不自动存储或上报任何对话转写与原始录音。</p>
+      </article>
     </div>
   </section>
 
   <section class="modal-section">
-    <h3>演示</h3>
-    <p class="modal-overview">5 分钟真实对话演示视频录制中：低延迟实时对话、Level 自动升级、三级支架触发与家长报告。（源码私有，可面试现场演示）</p>
+    <h3>演示与源码</h3>
+    <p class="modal-overview">真机对话演示视频录制中：低延迟实时对话、L1–L5 动态升级、三级支架触发与实时转写。开源网关与孩子端 H5 在 GitHub；家长端 + 运营后台为私有后端，可面试现场演示。</p>
+    <div class="modal-links">
+      <a class="btn btn-ghost" href="https://github.com/liangqianqian666/ccmamaenglish" target="_blank" rel="noopener">开源仓库 · ccmamaenglish</a>
+    </div>
   </section>
 </template>
 
@@ -1008,7 +1110,9 @@
     const zoomBtn = e.target.closest('[data-zoom]');
     if (zoomBtn) {
       const svg = zoomBtn.querySelector('svg');
+      const img = zoomBtn.querySelector('img');
       if (svg) openZoom(svg);
+      else if (img) openZoom(img);
     }
   });
 
@@ -1027,9 +1131,9 @@
     });
   });
 
-  /* ---------- diagram lightbox ---------- */
-  function openZoom(svg) {
-    zoomTarget.replaceChildren(svg.cloneNode(true));
+  /* ---------- diagram & screenshot lightbox ---------- */
+  function openZoom(node) {
+    zoomTarget.replaceChildren(node.cloneNode(true));
     if (!zoomDialog.open) zoomDialog.showModal();
     refreshLock();
     requestAnimationFrame(() => zoomDialog.querySelector('[data-close]')?.focus());
