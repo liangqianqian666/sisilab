@@ -312,6 +312,33 @@
   .modal-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
   .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   .shots-desktop{display:grid;gap:14px;margin-top:14px}
+  .shots-duo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.6fr);gap:14px;align-items:start}
+  .modes{display:grid;grid-template-columns:1.45fr .75fr;gap:14px;align-items:start}
+  .mode{background:#FAFAFC;border:1px solid var(--line);border-radius:16px;padding:14px}
+  .mode .shot-btn{background:#fff}
+  .mode .shot-btn img.portrait{width:100%;max-width:232px;margin:0 auto}
+  .mode-copy{padding:2px 4px 0}
+  .mode-copy h4{margin:12px 0 6px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+  .mode-copy p{margin:0;font-size:14px;line-height:1.62;color:var(--muted)}
+  .video-slot{
+    border:1.5px dashed var(--line-strong);border-radius:18px;background:#FAFAFC;
+    padding:clamp(24px,4vw,40px) 20px;text-align:center;
+  }
+  .video-slot-tag{
+    display:inline-block;font-size:11.5px;font-weight:650;letter-spacing:.06em;
+    color:var(--muted);background:#fff;border:1px solid var(--line);
+    padding:4px 10px;border-radius:999px;margin-bottom:12px;
+  }
+  .video-slot h4{margin:0 0 6px;font-size:16px;font-weight:650;letter-spacing:-.01em}
+  .video-slot p{margin:0 auto;max-width:58ch;font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .video-slot + .shots{margin-top:14px}
+  .placeholder-box{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    aspect-ratio:16 / 10;border:1.5px dashed var(--line-strong);border-radius:16px;
+    background:#FAFAFC;color:var(--muted);text-align:center;padding:14px;
+  }
+  .placeholder-box strong{font-size:13px;font-weight:650;color:var(--text)}
+  .placeholder-box span{font-size:12px;line-height:1.55}
   .shot{margin:0}
   .shot-btn{
     display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:16px;
@@ -412,6 +439,7 @@
     .site-footer{flex-direction:column}
     .lightbox-stage #zoom-target svg{min-width:520px}
     .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .shots-duo,.modes{grid-template-columns:1fr}
     .related{grid-template-columns:1fr}
   }
   @media (max-width: 380px){
@@ -489,51 +517,13 @@
       <article class="project-card reveal">
         <a class="card-hit" href="#project-balloon" data-project="balloon" aria-haspopup="dialog">
           <div class="cover">
-            <svg viewBox="0 0 640 400" role="img" aria-label="戳气球游戏：手掌光标戳中彩色气球" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="balloonBg" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#EAF4FF"/>
-                  <stop offset="1" stop-color="#FBF2FF"/>
-                </linearGradient>
-                <radialGradient id="balloonShine" cx="32%" cy="26%" r="62%">
-                  <stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/>
-                  <stop offset=".5" stop-color="#FFFFFF" stop-opacity=".10"/>
-                  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <rect width="640" height="400" fill="url(#balloonBg)"/>
-              <path d="M544 160 C540 184 550 194 544 214" fill="none" stroke="#C7CDD8" stroke-width="2"/>
-              <ellipse cx="544" cy="112" rx="40" ry="48" fill="#8E7BFF"/>
-              <ellipse cx="544" cy="112" rx="40" ry="48" fill="url(#balloonShine)"/>
-              <path d="M544 160 l-7 9 h14 z" fill="#8E7BFF"/>
-              <path d="M300 170 C296 196 306 206 300 228" fill="none" stroke="#C7CDD8" stroke-width="2"/>
-              <ellipse cx="300" cy="118" rx="44" ry="52" fill="#FFB84D"/>
-              <ellipse cx="300" cy="118" rx="44" ry="52" fill="url(#balloonShine)"/>
-              <path d="M300 170 l-7 9 h14 z" fill="#FFB84D"/>
-              <path d="M150 222 C146 248 160 258 150 278" fill="none" stroke="#C7CDD8" stroke-width="2"/>
-              <ellipse cx="150" cy="150" rx="54" ry="64" fill="#FF6B6B"/>
-              <ellipse cx="150" cy="150" rx="54" ry="64" fill="url(#balloonShine)"/>
-              <path d="M150 214 l-8 10 h16 z" fill="#FF6B6B"/>
-              <path d="M252 320 C248 336 258 342 252 356" fill="none" stroke="#C7CDD8" stroke-width="2"/>
-              <ellipse cx="252" cy="286" rx="38" ry="44" fill="#2FBF8F"/>
-              <ellipse cx="252" cy="286" rx="38" ry="44" fill="url(#balloonShine)"/>
-              <path d="M252 330 l-7 9 h14 z" fill="#2FBF8F"/>
-              <path d="M432 238 C428 262 440 272 432 296" fill="none" stroke="#C7CDD8" stroke-width="2"/>
-              <ellipse cx="432" cy="168" rx="60" ry="70" fill="#4FB0FF"/>
-              <ellipse cx="432" cy="168" rx="60" ry="70" fill="url(#balloonShine)"/>
-              <path d="M432 238 l-8 10 h16 z" fill="#4FB0FF"/>
-              <circle cx="432" cy="168" r="78" fill="none" stroke="#0071E3" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 8"/>
-              <circle cx="432" cy="168" r="22" fill="#FFFFFF" fill-opacity=".92"/>
-              <circle cx="432" cy="168" r="22" fill="none" stroke="#0071E3" stroke-width="2.5"/>
-              <circle cx="432" cy="168" r="6" fill="#0071E3"/>
-              <text x="320" y="382" text-anchor="middle" fill="#6E6E73" font-size="12" letter-spacing=".10em">CAMERA → HAND TRACKING → POP</text>
-            </svg>
+            <img src="shots/balloon-cover.png" alt="戳气球 Pop the Balloon! 游戏截图：CCmama 深蓝夜空场景中的动物气球、星星瓶与底部目标单词卡" width="1280" height="800" loading="lazy">
           </div>
           <div class="card-body">
             <div class="card-top"><span class="chip chip-ai">体感交互</span><span class="year">2026</span></div>
-            <h3>戳气球 Balloon Pop</h3>
-            <p>用摄像头和手势玩的英语气球游戏：举手戳中对应颜色的气球，边玩边记单词。</p>
-            <div class="meta"><span>角色 · 独立开发</span><span>Canvas 2D</span><span>MediaPipe</span><span>间隔重复</span></div>
+            <h3>戳气球 Pop the Balloon!</h3>
+            <p>CCmama 品牌下的幼儿英语戳气球游戏：Mac 端开摄像头挥手追踪，手机端手指按住戳气球，两种玩法共用 16 个专题词库与间隔重复引擎。</p>
+            <div class="meta"><span>角色 · 独立开发</span><span>Canvas 2D</span><span>MediaPipe Hands</span><span>预录语音</span><span>间隔重复</span></div>
             <span class="card-link">查看架构与挑战 →</span>
           </div>
         </a>
@@ -829,116 +819,246 @@
 
 <template id="tpl-balloon">
   <header class="modal-head">
-    <p class="eyebrow">体感游戏 · 2026</p>
-    <h2 id="project-dialog-title">戳气球 Balloon Pop</h2>
-    <p class="modal-overview">面向幼儿的英语体感游戏：摄像头识别手掌位置，孩子举手戳中语音提示的对应颜色气球。内建 14 个专题词库、艾宾浩斯间隔重复选词与掌握度模型，纯前端、零后端，打开网页就能玩。</p>
+    <p class="eyebrow">CCmama 品牌 · 双端体感游戏 · 2026</p>
+    <h2 id="project-dialog-title">戳气球 Pop the Balloon!</h2>
+    <p class="modal-overview">CCmama 品牌下的幼儿英语戳气球游戏：Mac 端打开摄像头，MediaPipe Hands 识别手掌位置，孩子挥手戳中语音提示的目标气球；手机端跳过摄像头，在 CCmama 夜空场景里用单指按住气球蓄力戳破。两端共用 16 个专题、160 个词的词库与艾宾浩斯间隔重复引擎，内置 685 句预录语音；纯前端零后端，学习数据按玩家档案只存在本机 localStorage，打开网页就能玩。</p>
     <ul class="modal-meta">
-      <li>角色 · 独立开发</li><li>Canvas 2D</li><li>MediaPipe Hands</li><li>间隔重复</li><li>体感交互</li>
+      <li>角色 · 独立开发</li><li>Mac 摄像头 · MediaPipe Hands</li><li>手机触屏 · 单指蓄力</li><li>Canvas 2D</li><li>685 句预录语音</li><li>16 专题 · 160 词</li><li>零后端 · localStorage</li>
     </ul>
   </header>
 
   <section class="modal-section">
     <h3>架构图</h3>
     <button class="diagram-btn" type="button" data-zoom aria-label="放大戳气球架构图">
-      <svg class="diagram" viewBox="0 0 880 420" role="img" aria-label="戳气球架构图：摄像头经 MediaPipe Hands 与 HandCursor 输入 Game 状态机；数据层 config、levels、spaced-rep 单向驱动逻辑层；逻辑层单向驱动 Canvas 渲染与 DOM UI">
+      <svg class="diagram" viewBox="0 0 940 520" role="img" aria-label="戳气球架构图：输入层分 Mac 端摄像头经 MediaPipe Hands 识别双手关键点、手机端单指触屏两路，汇入 HandCursor 平滑光标与停留判定；数据层 config、levels、spaced-rep 单向驱动逻辑层 Game 状态机，Game 按输入模式切换菱形布局或 2×2 网格，并托管定时器与 roundId 代际守卫；逻辑层驱动渲染与音频层的 Renderer、UI 与 AudioManager（685 句预录 mp3、Web Audio 解码缓存、TTS 兜底）；学习数据与埋点按玩家档案只写 localStorage">
         <defs>
           <marker id="arrow-balloon" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="#A1A1A6"/>
           </marker>
         </defs>
-        <rect width="880" height="420" rx="14" fill="#FAFAFC"/>
+        <rect width="940" height="520" rx="14" fill="#FAFAFC"/>
 
+        <!-- 输入层：双端玩法 -->
+        <rect class="d-group" x="12" y="42" width="184" height="282" rx="18"/>
+        <text class="d-note" x="104" y="30">输入层 · 双端玩法</text>
         <g>
-          <rect class="d-node" x="16" y="58" width="136" height="60" rx="12"/>
-          <text class="d-label" x="84" y="84">Camera</text>
-          <text class="d-sub" x="84" y="101">浏览器采集</text>
+          <rect class="d-node" x="28" y="60" width="152" height="46" rx="12"/>
+          <text class="d-label" x="104" y="80">Mac 端 · 摄像头</text>
+          <text class="d-sub" x="104" y="96">getUserMedia 镜像画面</text>
         </g>
         <g>
-          <rect class="d-node d-accent" x="16" y="148" width="136" height="60" rx="12"/>
-          <text class="d-label d-inv" x="84" y="174">MediaPipe Hands</text>
-          <text class="d-sub d-inv-sub" x="84" y="191">手部关键点</text>
+          <rect class="d-node d-accent" x="28" y="122" width="152" height="46" rx="12"/>
+          <text class="d-label d-inv" x="104" y="142">MediaPipe Hands</text>
+          <text class="d-sub d-inv-sub" x="104" y="158">双手关键点</text>
         </g>
         <g>
-          <rect class="d-node" x="16" y="238" width="136" height="60" rx="12"/>
-          <text class="d-label" x="84" y="264">HandCursor</text>
-          <text class="d-sub" x="84" y="281">手掌光标 · 停留命中</text>
+          <rect class="d-node" x="28" y="186" width="152" height="44" rx="12"/>
+          <text class="d-label" x="104" y="205">手机端 · 触屏</text>
+          <text class="d-sub" x="104" y="220">pointer:coarse · 单指</text>
         </g>
-        <path class="d-edge" d="M84 118 V144" marker-end="url(#arrow-balloon)"/>
-        <path class="d-edge" d="M84 208 V234" marker-end="url(#arrow-balloon)"/>
+        <g>
+          <rect class="d-node" x="28" y="256" width="152" height="48" rx="12"/>
+          <text class="d-label" x="104" y="276">HandCursor</text>
+          <text class="d-sub" x="104" y="292">平滑光标 · 停留 ~200ms</text>
+        </g>
+        <path class="d-edge" d="M104 106 V118" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M180 145 H190 V266 H184" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M104 230 V252" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M180 286 H222" marker-end="url(#arrow-balloon)"/>
 
-        <rect class="d-group" x="176" y="24" width="688" height="112" rx="18"/>
-        <text class="d-layer" x="192" y="46">数据层</text>
+        <!-- 数据层 -->
+        <rect class="d-group" x="212" y="42" width="712" height="100" rx="18"/>
+        <text class="d-layer" x="228" y="66">数据层</text>
         <g>
-          <rect class="d-node" x="192" y="56" width="200" height="64" rx="12"/>
-          <text class="d-label" x="292" y="83">config.js</text>
-          <text class="d-sub" x="292" y="101">玩法 / 阈值 / 奖励参数</text>
+          <rect class="d-node" x="228" y="74" width="200" height="54" rx="12"/>
+          <text class="d-label" x="328" y="98">config.js</text>
+          <text class="d-sub" x="328" y="114">玩法 / 阈值 / 连击 / 双端半径</text>
         </g>
         <g>
-          <rect class="d-node" x="408" y="56" width="200" height="64" rx="12"/>
-          <text class="d-label" x="508" y="83">levels.js</text>
-          <text class="d-sub" x="508" y="101">14 个专题词库 · 提示话术</text>
+          <rect class="d-node" x="442" y="74" width="222" height="54" rx="12"/>
+          <text class="d-label" x="553" y="98">levels.js</text>
+          <text class="d-sub" x="553" y="114">16 专题 · 160 词 · SVG / 照片 / emoji</text>
         </g>
         <g>
-          <rect class="d-node" x="624" y="56" width="224" height="64" rx="12"/>
-          <text class="d-label" x="736" y="83">spaced-rep.js</text>
-          <text class="d-sub" x="736" y="101">掌握度 · 艾宾浩斯遗忘权重</text>
-        </g>
-
-        <rect class="d-group" x="176" y="152" width="688" height="136" rx="18"/>
-        <text class="d-layer" x="192" y="174">逻辑层</text>
-        <g>
-          <rect class="d-node d-accent" x="192" y="184" width="656" height="88" rx="12"/>
-          <text class="d-label d-inv" x="520" y="210">Game · 显式状态机</text>
-          <text class="d-sub d-inv-sub" x="520" y="230">IDLE → PLAYING ⇄ TRANSITION → COMPLETE → IDLE</text>
-          <text class="d-sub d-inv-sub" x="520" y="248">碰撞 / 计分 · roundId 代际守卫 · 托管定时器</text>
-        </g>
-
-        <rect class="d-group" x="176" y="304" width="688" height="100" rx="18"/>
-        <text class="d-layer" x="192" y="326">渲染层</text>
-        <g>
-          <rect class="d-node" x="192" y="336" width="320" height="56" rx="12"/>
-          <text class="d-label" x="352" y="360">Renderer · Canvas 2D</text>
-          <text class="d-sub" x="352" y="378">纯渲染，只读状态</text>
-        </g>
-        <g>
-          <rect class="d-node" x="528" y="336" width="320" height="56" rx="12"/>
-          <text class="d-label" x="688" y="360">UI · DOM</text>
-          <text class="d-sub" x="688" y="378">提示 / 计分 / 关卡选择</text>
+          <rect class="d-node" x="678" y="74" width="232" height="54" rx="12"/>
+          <text class="d-label" x="794" y="98">spaced-rep.js</text>
+          <text class="d-sub" x="794" y="114">掌握度 · 艾宾浩斯遗忘权重</text>
         </g>
 
-        <path class="d-edge" d="M292 120 V180" marker-end="url(#arrow-balloon)"/>
-        <path class="d-edge" d="M508 120 V180" marker-end="url(#arrow-balloon)"/>
-        <path class="d-edge" d="M736 120 V180" marker-end="url(#arrow-balloon)"/>
-        <path class="d-edge" d="M152 268 H188" marker-end="url(#arrow-balloon)"/>
-        <path class="d-edge" d="M352 272 V332" marker-end="url(#arrow-balloon)"/>
-        <path class="d-edge" d="M688 272 V332" marker-end="url(#arrow-balloon)"/>
+        <!-- 逻辑层 -->
+        <rect class="d-group" x="212" y="160" width="712" height="132" rx="18"/>
+        <text class="d-layer" x="228" y="182">逻辑层</text>
+        <g>
+          <rect class="d-node d-accent" x="228" y="190" width="680" height="88" rx="12"/>
+          <text class="d-label d-inv" x="568" y="214">Game · 显式状态机</text>
+          <text class="d-sub d-inv-sub" x="568" y="234">IDLE → PLAYING ⇄ TRANSITION → COMPLETE → IDLE</text>
+          <text class="d-sub d-inv-sub" x="568" y="252">停留命中 / 计分 / 连击特效 / 托管定时器 · roundId 代际守卫</text>
+          <text class="d-sub d-inv-sub" x="568" y="270">camera：菱形布局 + 半径 65 ｜ touch：2×2 网格 + 半径 58</text>
+        </g>
 
-        <text class="d-note" x="430" y="414">学习数据与埋点只写 localStorage</text>
+        <!-- 渲染与音频 -->
+        <rect class="d-group" x="212" y="312" width="712" height="132" rx="18"/>
+        <text class="d-layer" x="228" y="334">渲染与音频</text>
+        <g>
+          <rect class="d-node" x="228" y="346" width="328" height="64" rx="12"/>
+          <text class="d-label" x="392" y="370">Renderer · Canvas 2D</text>
+          <text class="d-sub" x="392" y="388">摄像头镜像 / CCmama 夜空场景 / 星星瓶</text>
+          <text class="d-sub" x="392" y="404">气球 / 特效 / 手部光标</text>
+        </g>
+        <g>
+          <rect class="d-node" x="570" y="346" width="150" height="64" rx="12"/>
+          <text class="d-label" x="645" y="370">UI · DOM</text>
+          <text class="d-sub" x="645" y="388">关卡首页 / 单词卡</text>
+          <text class="d-sub" x="645" y="404">玩家 / 通关星星</text>
+        </g>
+        <g>
+          <rect class="d-node" x="734" y="346" width="176" height="64" rx="12"/>
+          <text class="d-label" x="822" y="370">AudioManager</text>
+          <text class="d-sub" x="822" y="388">685 句预录 mp3 → 解码缓存</text>
+          <text class="d-sub" x="822" y="404">TTS 兜底 · 合成音效</text>
+        </g>
+
+        <!-- 数据与逻辑 / 逻辑与渲染之间的依赖 -->
+        <path class="d-edge" d="M328 128 V186" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M553 128 V186" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M794 128 V186" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M392 278 V342" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M645 278 V342" marker-end="url(#arrow-balloon)"/>
+        <path class="d-edge" d="M822 278 V342" marker-end="url(#arrow-balloon)"/>
+
+        <text class="d-note" x="470" y="478">学习数据与埋点按玩家档案只写 localStorage · 不落服务器（GoatCounter 无 Cookie 计数）</text>
+        <text class="d-note" x="470" y="500">staging 同域前缀隔离 · 无打包全局脚本 · CI：语法 / iOS 兼容 / 单测 / 缓存版本</text>
       </svg>
       <span class="zoom-hint">点击放大</span>
     </button>
   </section>
 
   <section class="modal-section">
+    <h3>两种玩法</h3>
+    <div class="modes">
+      <article class="mode">
+        <figure class="shot">
+          <button class="shot-btn" type="button" data-zoom aria-label="放大 Mac 端摄像头玩法截图">
+            <img src="shots/balloon-desktop-camera.png" alt="Mac 端摄像头玩法界面截图（演示背景）：摄像头镜像画面上的彩色气球，手部光标停在目标气球上显示蓄力环，底部单词卡提示目标颜色" width="1280" height="800" loading="lazy">
+          </button>
+          <figcaption>Mac 端 · 开摄像头挥手戳气球（界面示意）</figcaption>
+        </figure>
+        <div class="mode-copy">
+          <h4>Mac 端 · 摄像头体感</h4>
+          <p>用 getUserMedia 打开摄像头，画面全屏镜像铺底；MediaPipe Hands 识别双手关键点，掌心重心平滑成光标，停留约 0.2 秒戳破目标气球。双手可同时参与，没有摄像头或拒绝权限时自动降级为鼠标操作。</p>
+        </div>
+      </article>
+      <article class="mode">
+        <figure class="shot">
+          <button class="shot-btn" type="button" data-zoom aria-label="放大手机端触屏玩法截图">
+            <img class="portrait" src="shots/balloon-mobile-game.png" alt="手机端触屏玩法：CCmama 深蓝夜空场景，2×2 排列的动物气球、星星瓶与底部 CC 单词卡，手指光标按住目标气球显示蓄力进度环" width="780" height="1688" loading="lazy">
+          </button>
+          <figcaption>手机端 · 手指按住蓄力戳气球</figcaption>
+        </figure>
+        <div class="mode-copy">
+          <h4>手机端 · 手指触屏</h4>
+          <p>检测到触屏设备自动跳过摄像头，切换到 CCmama 夜空场景与 2×2 气球网格；只跟随第一根手指，按住气球蓄力（橙色进度环转满即命中），松手太快会提示“请多按一会儿”。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="modal-section">
+    <h3>关卡首页</h3>
+    <div class="shots-duo">
+      <figure class="shot">
+        <button class="shot-btn" type="button" data-zoom aria-label="放大 Mac 端关卡选择页截图">
+          <img src="shots/balloon-desktop-home.png" alt="Mac 端关卡选择页：CCmama 深蓝夜空背景、品牌徽章与字标、玩家与通关星星控制条、16 个专题卡片" width="1280" height="800" loading="lazy">
+        </button>
+        <figcaption>Mac 端 · CCmama 夜空首页（玩家档案、通关星星可调、16 个专题）</figcaption>
+      </figure>
+      <figure class="shot">
+        <button class="shot-btn" type="button" data-zoom aria-label="放大手机端关卡选择页截图">
+          <img class="portrait" src="shots/balloon-mobile-home.png" alt="手机端关卡选择页：CCmama 夜空背景、玩家与通关星星控制条、两列排列的专题卡片" width="780" height="1688" loading="lazy">
+        </button>
+        <figcaption>手机端 · 关卡首页（自动切换触屏提示）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="modal-section">
+    <h3>演示视频与实拍（预留位）</h3>
+    <div class="video-slot">
+      <span class="video-slot-tag">预留位 · 待添加</span>
+      <h4>演示视频：Mac 端挥手 + 手机端手指戳气球</h4>
+      <p>当前「两种玩法」里的 Mac 画面为界面示意（虚拟摄像头背景）。拍摄一段 10–20 秒的横屏实拍 MP4（建议 1280×720，H.264）放进 <code>shots/balloon-demo.mp4</code>，再把上方这个占位块替换成下面的注释模板即可。</p>
+    </div>
+    <!-- 预留：演示视频（用下面的 figure 替换上方 .video-slot 整块）
+    <figure class="shot">
+      <video controls preload="metadata" playsinline poster="shots/balloon-video-poster.png" width="1280" height="720" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--line)">
+        <source src="shots/balloon-demo.mp4" type="video/mp4">
+      </video>
+      <figcaption>演示视频 · Mac 端摄像头 + 手机端触屏</figcaption>
+    </figure>
+    -->
+    <div class="shots">
+      <figure class="shot">
+        <div class="placeholder-box" role="img" aria-label="预留位：Mac 端摄像头实拍截图">
+          <strong>实拍截图预留位</strong>
+          <span>Mac 端 · 开摄像头挥手（真实摄像头画面）<br>建议放入 shots/balloon-camera-real.png</span>
+        </div>
+        <figcaption>待替换 · Mac 端摄像头实拍</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="placeholder-box" role="img" aria-label="预留位：手机端真机实拍截图">
+          <strong>实拍截图预留位</strong>
+          <span>手机端 · 真机手指戳气球<br>建议放入 shots/balloon-mobile-real.png</span>
+        </div>
+        <figcaption>待替换 · 手机端真机实拍</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="placeholder-box" role="img" aria-label="预留位：通关或连击瞬间截图">
+          <strong>实拍截图预留位</strong>
+          <span>通关 / 连击瞬间（星星瓶装满、撒花特效）<br>建议放入 shots/balloon-complete-real.png</span>
+        </div>
+        <figcaption>待替换 · 通关 / 连击瞬间</figcaption>
+      </figure>
+    </div>
+    <!-- 预留：替换实拍截图时，把对应 .placeholder-box 整块换成
+    <button class="shot-btn" type="button" data-zoom aria-label="放大实拍截图">
+      <img src="shots/balloon-camera-real.png" alt="…" width="1280" height="800" loading="lazy">
+    </button>
+    -->
+  </section>
+
+  <section class="modal-section">
     <h3>核心技术挑战</h3>
     <div class="challenges">
       <article class="challenge">
-        <h4>手势抖动与误触</h4>
-        <p>儿童手势移动快、关键点会抖：用停留阈值（约 200ms 连续命中）、放大的命中半径和新生气球免疫帧，把随机抖动挡在判定之外。</p>
+        <h4>双端输入，一套手感：摄像头手势 vs 手机触屏</h4>
+        <p>用 pointer: coarse 自动判定输入模式（?input=camera|touch 可覆盖）：Mac 端 getUserMedia + MediaPipe Hands 识别双手关键点，掌心重心镜像映射为光标；手机端直接跳过摄像头，单指触控映射到同一个 HandCursor，改用 2×2 网格布局、气球半径从 65 缩到 58。两种输入共用同一套停留命中判定（约 200ms / 12 帧、命中面积 2.5×r²、新气球 60 帧免疫），并拦截 iOS Safari 双指捏合缩放与第二根手指，避免画布被放大裁切或误触。</p>
       </article>
       <article class="challenge">
-        <h4>异步语音与游戏推进的竞态</h4>
-        <p>答对后要播语音、延时推进再补位：用显式状态机校验转换 + roundId 代际守卫 + 统一托管定时器，让过期回调和切关残留全部作废。</p>
+        <h4>儿童手势抖动与「按不住」的触屏手感</h4>
+        <p>手部关键点会抖、孩子手指也常按不满：光标用 0.4 指数平滑并带连击拖尾；气球被按住时显示橙色蓄力进度环并放大，触屏短按松手会提示「请多按一会儿」，答错则抖动 + 语音锁反馈而不是直接扣分。桌面用左/左上/右上/右的菱形布局，手机用 2×2 网格避开左上角星星瓶与手指遮挡。</p>
       </article>
       <article class="challenge">
-        <h4>玩得下去，也学得进去</h4>
-        <p>14 个专题词库配合掌握度阈值与艾宾浩斯遗忘权重，按「新词 40% / 需复习 40% / 已掌握 20%」配比选词，不用背词表也能持续复习。</p>
+        <h4>语音可靠性：685 句预录 mp3 + Web Audio，TTS 只做兜底</h4>
+        <p>iPad Chrome（WKWebView）的 speechSynthesis 会静音，于是把游戏可能说出的全部句子——指令、答对单词、答错纠正、中文释义、三级表扬与连击鼓励——预录成 685 句 mp3：manifest 查表 + fetch / decodeAudioData 缓存 + 按句排队播放。AudioContext 在首次手势内解锁并播放 1 采样静音（iOS 只认真实出过声），播报带 token 代际打断与时长兜底；同时加 iOS 语法兼容检查（旧版 WebKit 不支持后行断言正则），防止整份脚本解析失败导致真机黑屏。</p>
+      </article>
+      <article class="challenge">
+        <h4>异步推进的竞态：状态机 + 代际守卫 + 托管定时器</h4>
+        <p>显式状态机 IDLE → PLAYING ⇄ TRANSITION → COMPLETE → IDLE 校验非法转换；答对反馈的语音回调链、1.8 秒自动推进与通关延迟回首页全部走统一托管的定时器和 roundId 代际守卫，切关 / 回首页 / 销毁时一次清空。推进由自有定时器驱动、与 TTS 回调完全解耦，Chrome TTS onend 偶发丢失也不会卡住；答错语音锁带 3 秒超时兜底；槽位防撞保证 4 个气球永不重叠。</p>
+      </article>
+      <article class="challenge">
+        <h4>玩得下去，也学得进去：16 专题 + 间隔重复 + 正向反馈</h4>
+        <p>16 个专题共 160 个词，气球按 emoji / SVG / 照片自动回退显示；掌握度阈值 + 艾宾浩斯遗忘权重按「新词 40% / 需复习 40% / 已掌握 20%」配比选词，记忆保持率低于 70% 标记复习并在首页显示「复习 N」角标。星星瓶可视化通关进度（目标星星 1–50 可调），连击 3 / 5 / 7 / 10 有递进语音，3 连大撒花、5 连彩虹波纹 + 星星雨、光标 4 级光效；4 秒轻提示（目标闪烁 + 中文释义语音）与 8 秒强提示（高亮箭头 + Here!）接住找不到的孩子。</p>
+      </article>
+      <article class="challenge">
+        <h4>CCmama 品牌统一与零后端工程保障</h4>
+        <p>首页与游戏内统一 CCmama 品牌：深蓝夜空 + 奶油纸面卡片 + 徽章 / 字标，色板与 CCmamaEnglish 同源；无摄像头时游戏内改用同一夜空场景（星点、月牙、纸云、山丘）兜底。分层单向数据流：数据层 → 逻辑层 → 渲染层，Renderer 只读状态、UI 垫片管 DOM；rAF 首页不空转，init ↔ destroy 配对并 Camera.stop 释放摄像头。无打包全局模块，CI 跑语法检查、iOS 语法兼容检查、3 组 node:test 单测与缓存版本号检查；数据按玩家档案只存本机 localStorage，GoatCounter 做无 Cookie 访问统计，家长面板可查看本机学习进度。</p>
       </article>
     </div>
   </section>
 
   <section class="modal-section">
     <h3>演示与源码</h3>
+    <p class="modal-overview">纯前端，打开网页即可试玩：Mac 端点开一个专题后允许摄像头，挥手或用鼠标戳语音提示的气球；手机端直接用手指按住气球。学习数据只存在本机浏览器，可在「家长面板」查看每个词的状态与复习建议。</p>
     <div class="modal-links">
       <a class="btn btn-primary" href="https://liangqianqian666.github.io/baby-balloon-game/" target="_blank" rel="noopener">在线试玩</a>
       <a class="btn btn-ghost" href="https://github.com/liangqianqian666/baby-balloon-game" target="_blank" rel="noopener">GitHub</a>
