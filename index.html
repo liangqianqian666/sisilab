@@ -540,7 +540,7 @@
           <div class="card-body">
             <div class="card-top"><span class="chip chip-ai">AI Agent</span><span class="year">2026</span></div>
             <h3>CCmamaEnglish · AI 外教</h3>
-            <p>面向 3–6 岁孩子的无屏实时英语外教：孩子端、家长端与运营后台的完整产品——语音 Agent 实时对话，按 L1–L5 自适应难度。</p>
+            <p>面向 3–6 岁孩子的无屏实时英语外教：孩子端、家长端与运营后台的完整产品——语音 Agent 实时对话，按 L1–L5 分级难度，家长可实时调节。</p>
             <div class="meta"><span>角色 · 独立开发</span><span>LiveKit</span><span>实时语音</span><span>FastAPI</span><span>LLM</span></div>
             <span class="card-link">查看架构与挑战 →</span>
           </div>
@@ -675,7 +675,7 @@
   <header class="modal-head">
     <p class="eyebrow">AI Agent · 实时语音 · 2026</p>
     <h2 id="project-dialog-title">CCmamaEnglish · AI 外教</h2>
-    <p class="modal-overview">面向 3–6 岁孩子的无屏实时英语外教，也是一套跑在云上的完整产品：孩子端是只有开始/暂停的静默屏（开源 H5），家长端管理成员档案、兑换码权益、查看与复制对话转写并提交反馈，运营后台生成兑换码、按来源分群、核算用量与成本并处理告警。语音由 LiveKit 管线（VAD → ASR → LLM → TTS）驱动，AI 跟着孩子的话题走，用 L1–L5 动态难度、三级支架和信号状态机把对话维持在 i+1。</p>
+    <p class="modal-overview">面向 3–6 岁孩子的无屏实时英语外教，也是一套跑在云上的完整产品：孩子端是只有开始/暂停的静默屏（开源 H5），家长端管理成员档案、兑换码权益、查看与复制对话转写并提交反馈，运营后台生成兑换码、按来源分群、核算用量与成本并处理告警。语音由 LiveKit 管线（VAD → ASR → LLM → TTS）驱动，AI 跟着孩子的话题走，用 L1–L5 分级难度（家长可实时手动调节）、三级支架和信号状态机把对话维持在 i+1。</p>
     <ul class="modal-meta">
       <li>角色 · 独立开发</li><li>LiveKit Agents</li><li>FastAPI + SQLite</li><li>ASR · LLM · TTS</li><li>实时语音</li><li>产品闭环</li>
     </ul>
@@ -757,7 +757,7 @@
         </g>
         <g>
           <rect class="d-node" x="664" y="152" width="244" height="30" rx="10"/>
-          <text class="d-label" x="786" y="172">L1–L5 动态难度</text>
+          <text class="d-label" x="786" y="172">L1–L5 分级难度（家长可调）</text>
         </g>
         <g>
           <rect class="d-node" x="664" y="188" width="244" height="30" rx="10"/>
@@ -855,30 +855,34 @@
     <div class="challenges">
       <article class="challenge">
         <h4>听懂孩子的每一句：三路信号融合</h4>
-        <p>把孩子的应答按 ASR 文本、置信度与时间分成「对答如流 / 部分成功 / 卡壳 / 静默」；中文求助和连续静默也能被识别成卡壳，而不是简单判错。</p>
+        <p>把孩子的应答按 ASR 文本、置信度与时间分成「对答如流 / 部分成功 / 卡壳 / 静默」：中文流利应答算部分成功，下一轮温柔引出英文；中文求助和连续静默识别成卡壳。也诚实承认无音频分类器不判断语义正确性——FLUENT 只是近似，不引入 LLM judge。</p>
       </article>
       <article class="challenge">
-        <h4>i+1 难度自适应：只自动升级，不擅自降级</h4>
-        <p>L1–L5 用词汇池、句型模板、语速与句长四维约束控制语言难度；对答如流自动升级，卡壳不自动降级，而是写进家长报告由家长决定。</p>
+        <h4>难度与支架：家长手动 L1–L5，三级支架接住卡壳</h4>
+        <p>Level 只由家长在监督面板用难度 ± 实时调整（不自动升降级，ADR-0004），L1–L5 用词汇池、句型模板、语速、句长四维约束控制上限；线上 guard_mode=off，靠 prompt 的 Level Ceiling 引导而不重写回复，避免把温暖回复替换成固定句型。卡壳时走三级支架（沉浸启发 → 支架 → 重置话题），始终跟着孩子的 Child Topic 走，不覆盖孩子的话题。</p>
       </article>
       <article class="challenge">
-        <h4>实时语音的打断与延迟</h4>
-        <p>全双工 + 保守打断（VAD 加极短 ASR 确认），避免孩子环境里的误触发；逐轮统计 TTFT，长静默自动温柔收尾并生成家长报告。</p>
+        <h4>低延迟实时语音与打断自然度</h4>
+        <p>全双工 + 保守打断（VAD 加极短 ASR 确认），避免幼儿环境里的误触发；打开 LiveKit 提前生成（含提前合成声音）、端点收紧到约 0.3s、回复首句随词流式进 TTS，把「判断说完」的沉默与「准备回复」重叠；再用启动链路（startup chain）/ 逐轮 TTFT / False Interruption / barge-in 响应日志定位瓶颈，并统计提前生成被丢弃的浪费。</p>
+      </article>
+      <article class="challenge">
+        <h4>实时流式转写与家长监督面板</h4>
+        <p>下半屏转写区流式显示：孩子原话边说边出现（词滞后 2 个词、定稿替换成完整原文），AI 回复逐字显示，开场白等主动语音全部可见，被打断的 AI 句在断处补「…」。家长可在同一屏调难度、退出聊天、隐藏文本或复制选区；转写只在会话中出现，不落库。</p>
+      </article>
+      <article class="challenge">
+        <h4>底座解耦：AgentProfile seam 与离线可测</h4>
+        <p>网关只依赖 AgentProfile 抽象接口（事件进 / 指令出），ChildEnglishProfile 通过可选 Protocol 扩展会话上限、家长指令、家长报告、交互质量与孩子上下文；换 Profile = 换一个实现 + 一份配置，网关零改动。StubProfile / EchoProfile 让整条语音管线可以在无音频、无网络的离线测试里验证。</p>
       </article>
       <article class="challenge">
         <h4>从语音 Demo 到云上产品：账号、权益与运营闭环</h4>
-        <p>FastAPI + SQLite 实现家长端与运营后台：注册登录、成员档案（≤3 个、6 个 CosyVoice 音色）、兑换码权益与有效期、开聊准入与日额度、用量 / 成本 / 浪费生成统计、异常告警和反馈回复；Docker Compose 部署在阿里云 ECS，Nginx 反代 + 健康检查。</p>
-      </article>
-      <article class="challenge">
-        <h4>隐私与成本底线</h4>
-        <p>用量上报用 HMAC 签名并按 session 幂等，按 token / 秒 / 字符估算成本；数据库只存账号、用量元数据与家长主动提交的反馈，不自动存储或上报任何对话转写与原始录音。</p>
+        <p>FastAPI + SQLite 实现家长端与运营后台：注册登录、成员档案（≤3 个、6 个 CosyVoice 音色）、兑换码权益与有效期、开聊准入与日额度、用量 / 成本 / 浪费生成统计、账号来源分群、异常告警与反馈回复；Docker Compose 部署在阿里云 ECS，Nginx 反代 + 健康检查。用量上报用 HMAC 签名并按 session 幂等；数据库只存账号 / 用量元数据与家长主动提交的反馈，不自动存储或上报任何对话转写与原始录音。</p>
       </article>
     </div>
   </section>
 
   <section class="modal-section">
     <h3>演示与源码</h3>
-    <p class="modal-overview">真机对话演示视频录制中：低延迟实时对话、L1–L5 动态升级、三级支架触发与实时转写。开源网关与孩子端 H5 在 GitHub；家长端 + 运营后台为私有后端，可面试现场演示。</p>
+    <p class="modal-overview">真机对话演示视频录制中：低延迟实时对话、家长手动难度调节、三级支架触发与实时转写。开源网关与孩子端 H5 在 GitHub；家长端 + 运营后台为私有后端，可面试现场演示。</p>
     <div class="modal-links">
       <a class="btn btn-ghost" href="https://github.com/liangqianqian666/ccmamaenglish" target="_blank" rel="noopener">开源仓库 · ccmamaenglish</a>
     </div>
