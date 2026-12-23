@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 function parseArgs(argv) {
   const opts = {
-    source: path.join(os.homedir(), 'lxxpopup', 'baby-balloon-game'),
+    source: path.join(os.homedir(), 'sisiprojects', 'freegame'),
     out: path.join(REPO, 'shots'),
     chrome: null,
   };

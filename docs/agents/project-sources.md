@@ -7,7 +7,7 @@ This site is one static page (`index.html`) plus `shots/`. Project intros descri
 | Project | Source repo (local) | Live / online |
 | --- | --- | --- |
 | CCmamaEnglish · AI 外教 | `~/sisiprojects/ccmamaenglish` (gateway + kid H5), `~/sisiprojects/ccmama-cloud` (parent + admin backend), `~/sisiprojects/ccmamaenglish-notes` | https://github.com/liangqianqian666/ccmamaenglish |
-| 戳气球 Pop the Balloon! | `~/lxxpopup/baby-balloon-game` | https://liangqianqian666.github.io/baby-balloon-game/ · https://github.com/liangqianqian666/baby-balloon-game |
+| 戳气球 Pop the Balloon! | `~/sisiprojects/freegame` | https://liangqianqian666.github.io/freegame/ · https://github.com/liangqianqian666/freegame |
 
 Source repos are read-only from this site's point of view. Do not `git fetch`, switch branches or modify them.
 
@@ -17,7 +17,7 @@ Source repos are read-only from this site's point of view. Do not `git fetch`, s
    - Balloon: `ARCHITECT.md`, `README.md`, `js/config.js`, `js/levels.js`, `style.css`
    - CCmamaEnglish: repo README / `docs/`
 2. If you need to run or capture the app, export a clean snapshot instead of touching the working tree:
-   `git -C ~/lxxpopup/baby-balloon-game archive HEAD | tar -x -C /tmp/balloon-view`
+   `git -C ~/sisiprojects/freegame archive HEAD | tar -x -C /tmp/balloon-view`
 3. Edit `index.html` (CSS is inline in `<head>`):
    - Project card: `<a class="card-hit" data-project="<slug>">…`
    - Project modal: `<template id="tpl-<slug>">` with overview, architecture SVG, screenshots, core challenges, links

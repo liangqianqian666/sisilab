@@ -27,6 +27,6 @@ Every screenshot must be free of personal information before it enters the repo:
 `node tools/shots.mjs [--source <dir>] [--out <dir>] [--chrome <path>]`
 
 - Exports the source repo's `HEAD` with `git archive` to a temp dir, serves it with a tiny built-in HTTP server, drives headless Chrome via CDP (Node ≥ 22, no npm deps), and writes PNGs.
-- Flags: `--source` defaults to `~/lxxpopup/baby-balloon-game`, `--out` defaults to `shots/`, `--chrome` overrides the browser path.
+- Flags: `--source` defaults to `~/sisiprojects/freegame`, `--out` defaults to `shots/`, `--chrome` overrides the browser path.
 - All screenshots are static captures of the real UI; audio and network are disabled/stubbed, and target words are chosen for dark-on-cream legibility so alt text can stay generic.
 - When adding a new project, add a capture routine in `tools/shots.mjs` following the existing helpers instead of writing a one-off script.
